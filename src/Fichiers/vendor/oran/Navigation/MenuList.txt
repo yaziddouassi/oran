@@ -1,0 +1,43 @@
+<template>
+    <div>
+
+        <div class="flex" @click="toggle()">
+           <div>
+            {{ props.menuName }}
+           </div> 
+           <div>
+                <span class="material-icons text-[30px] cursor-pointer">
+                     keyboard_arrow_up      
+                </span>
+            </div>
+        </div>
+
+        <div v-show="input.menuList[props.menuName]"
+        class="px-[20px]">
+            <slot></slot>
+        </div>
+
+    </div>
+</template>
+
+<script setup>
+import { Input } from '../stores/input';
+
+const props = defineProps({
+    menuName: {
+        type: String
+    },
+});
+
+const input = Input()
+input.menuList[props.menuName] = false
+
+function toggle() {
+  input.menuList[props.menuName] = !input.menuList[props.menuName]
+}
+
+</script>
+
+<style scoped>
+
+</style>

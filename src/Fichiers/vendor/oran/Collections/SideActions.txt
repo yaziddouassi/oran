@@ -1,0 +1,28 @@
+<template>
+
+            <template v-for="(value,index) in useCollectionStore.sideActions[props.collectionKey]">
+              <SideActionBtn :item="props.item" :index="index" :collection-key="props.collectionKey" />      
+            </template>
+
+</template>
+
+<script setup>
+import { UseCollectionStore } from '../stores/useCollectionStore';
+import SideActionBtn from './SideActionBtn.vue';
+
+const props = defineProps({
+  collectionKey : {
+    type :  String
+  },
+  item : {
+    type :  Object
+  },
+});
+
+const useCollectionStore = UseCollectionStore()
+
+</script>
+
+<style lang="scss" scoped>
+
+</style>

@@ -1,0 +1,281 @@
+<template>
+    <div class="p-[10px] bg-white pb-[20px]">
+       
+       <form @submit.prevent="insert('creer')" @keydown.enter.prevent>
+        <div class="conteneurForm">
+          <template   v-for="([key, field], index) in Object.entries(input.formList[input.urlCustomValidation]['fields'])
+             .filter(([k, f]) =>
+              f.type !== 'Hidden' &&
+            (input.formList[input.urlCustomValidation]['info']['wizard']['wizardForm'][input.formList[input.urlCustomValidation]['info']['wizardCurrent']] ?? []).includes(k)
+               )" :key="key">
+
+                 <InputText v-if="field.type === 'Text'" 
+             :FormKey="input.urlCustomValidation"  :cle="key" />
+
+            <Textarea v-if="field.type === 'Textarea'" 
+       :FormKey="input.urlCustomValidation" :cle="key" />
+
+        <InputNumber v-if="field.type === 'Number'" 
+       :FormKey="input.urlCustomValidation" :cle="key" />
+
+       <Password v-if="field.type === 'Password'" 
+       :FormKey="input.urlCustomValidation" :cle="key" />
+
+       <InputSelect v-if="field.type === 'Select'" 
+       :FormKey="input.urlCustomValidation" :cle="key" />
+
+       <InputDate v-if="field.type === 'Date'" 
+       :FormKey="input.urlCustomValidation" :cle="key" />
+
+       <InputRadio v-if="field.type === 'Radio'" 
+       :FormKey="input.urlCustomValidation" :cle="key" />
+
+       <Checkbox v-if="field.type === 'Checkbox'" 
+       :FormKey="input.urlCustomValidation" :cle="key" />
+
+       <CheckboxList v-if="field.type === 'CheckboxList'" 
+       :FormKey="input.urlCustomValidation" :cle="key" />
+
+       <RichEditor v-if="field.type === 'Quill'" 
+       :FormKey="input.urlCustomValidation" :cle="key" />
+
+       <InputFile v-if="field.type === 'File'" 
+       :FormKey="input.urlCustomValidation" :cle="key" />
+      
+       <Repeteur v-if="field.type === 'Repeater'" 
+       :FormKey="input.urlCustomValidation" :cle="key" />
+
+       <Signature v-if="field.type === 'Signature'" 
+       :FormKey="input.urlCustomValidation" :cle="key" />
+
+       <MultipleFile v-if="field.type === 'MultipleFile'" 
+       :FormKey="input.urlCustomValidation" :cle="key" /> 
+
+        <InputSelectCollection v-if="field.type === 'SelectCollection'" 
+       :FormKey="input.urlCustomValidation" :cle="key" />
+
+       <MultiSelectCollection v-if="field.type === 'MultiSelectCollection'" 
+       :FormKey="input.urlCustomValidation" :cle="key" />
+
+              </template>  
+        </div>
+
+           <div class="pt-[10px] pt-[0px] flex flex-wrap gap-[5px]"> 
+           <div v-if="(input.formList[input.urlCustomValidation]['info']['wizardCurrent'] != 1)" @click="reculer()" >  
+            <button  class="bg-[black] min-w-[100px] text-white p-[9px] rounded-[2px]" type="button">
+              Previous
+            </button>
+          </div>
+           <div v-if="(input.formList[input.urlCustomValidation]['info']['wizardCurrent'] != input.formList[input.urlCustomValidation]['info']['wizard'].wizardCount)">
+            <button class="bg-[black] min-w-[100px] text-white p-[9px] rounded-[2px]" type="button"
+              @click="insert('next')">
+              Next
+            </button>
+          </div>
+          <div v-if="(input.formList[input.urlCustomValidation]['info']['wizardCurrent'] == input.formList[input.urlCustomValidation]['info']['wizard'].wizardCount) ||
+                input.formList[input.urlCustomValidation]['info']['wizard'].wizardStop.includes(input.formList[input.urlCustomValidation]['info']['wizardCurrent'])">
+          <button class="bg-[blue] min-w-[100px] text-white p-[9px] rounded-[2px]" type="submit">
+              {{input.formList[input.urlCustomValidation]['info']['createLabel']  }}
+            </button>
+          </div>
+          <div  v-if="(input.formList[input.urlCustomValidation]['info']['createOther'] == 'yes'
+             && input.formList[input.urlCustomValidation]['info']['wizardCurrent'] == input.formList[input.urlCustomValidation]['info']['wizard'].wizardCount) ||
+             (input.formList[input.urlCustomValidation]['info']['createOther'] == 'yes'
+             && input.formList[input.urlCustomValidation]['info']['wizard'].wizardStop.includes(input.formList[input.urlCustomValidation]['info']['wizardCurrent']))">
+             <button type="button" @click="insert('other')" class="border-[1px] border-black min-w-[100px] text-black p-[9px] rounded-[2px]">
+              {{input.formList[input.urlCustomValidation]['info']['createOtherLabel']  }} 
+            </button>
+          </div>
+          </div>
+  
+         </form>
+
+    </div>
+</template>
+
+<script setup>
+import { router, usePage } from '@inertiajs/vue3';
+import { Input } from '../stores/input';
+import InputText from '../Inputs/InputText.vue';
+import Textarea from '../Inputs/Textarea.vue';
+import InputNumber from '../Inputs/InputNumber.vue';
+import Password from '../Inputs/Password.vue';
+import InputSelect from '../Inputs/InputSelect.vue';
+import InputDate from '../Inputs/InputDate.vue';
+import InputRadio from '../Inputs/InputRadio.vue';
+import Checkbox from '../Inputs/Checkbox.vue';
+import CheckboxList from '../Inputs/CheckboxList.vue';
+import RichEditor from '../Inputs/RichEditor.vue';
+import InputFile from '../Inputs/InputFile.vue';
+import MultipleFile from '../Inputs/MultipleFile.vue';
+import Signature from '../Inputs/Signature.vue';
+import Repeteur from '../Inputs/Repeteur.vue';
+import InputSelectCollection from '../Inputs/InputSelectCollection.vue';
+import MultiSelectCollection from '../Inputs/MultiSelectCollection.vue';
+import { Notyf } from 'notyf';
+import 'notyf/notyf.min.css';
+import { computed } from "vue";
+
+const input = Input()
+
+const smCols = computed(() =>
+ input.formList?.[input.urlCustomValidation]?.info?.grid?.sm || 1
+);
+const mdCols = computed(() =>
+ input.formList?.[input.urlCustomValidation]?.info?.grid?.md || 1
+);
+const lgCols = computed(() =>
+ input.formList?.[input.urlCustomValidation]?.info?.grid?.lg || 1
+);
+const xlCols = computed(() =>
+ input.formList?.[input.urlCustomValidation]?.info?.grid?.xl || 1
+);
+
+function reculer() {
+  input.formList[input.urlCustomValidation]['info']['wizardCurrent'] -= 1 
+  input.formList[input.urlCustomValidation]['info']['isAnimated'] = 'off'
+}
+
+function nextValidate() {
+  input.formList[input.urlCustomValidation]['info']['wizardCurrent'] += 1 
+  input.formList[input.urlCustomValidation]['info']['isAnimated'] = 'off'
+}
+
+function insert(action) {
+const formData = new FormData();
+
+  input.formList[input.urlCustomValidation]['info']['isAnimated'] = 'on'
+
+  if (action == 'next') {
+    formData.append('oranSaveActive', 'no');
+  }
+  if (action != 'next') {
+    formData.append('oranSaveActive', 'yes');
+  }
+  
+  formData.append('oranWizardStep',input.formList[input.urlCustomValidation]['info']['wizardCurrent']);
+
+formData.append('oranFormKey4R4RD9448RK48K4RFRFIRUddjeddnszusnideddjskeje' ,input.urlCustomValidation);
+
+Object.keys(input.formList[input.urlCustomValidation]['fields']).forEach((key) => {
+     
+
+     const tab3 = [
+      'Text','Date','Hidden','Select','Number','Radio','Checkbox','CheckboxList','Password','Textarea'
+        ,'Signature','SelectCollection','MultiSelectCollection'];
+    if (tab3.includes(input.formList[input.urlCustomValidation]['fields'][key]['type'])) {
+      formData.append(key, input.formList[input.urlCustomValidation]['fields'][key]['value']);
+    }
+
+     const tab1 = ['MultipleFile']
+    if (tab1.includes(input.formList[input.urlCustomValidation]['fields'][key]['type'])) {
+    if(!input.formList[input.urlCustomValidation]['fields'][key]['value'] || input.formList[input.urlCustomValidation]['fields'][key]['value'].length === 0) {
+      formData.append(key, '');
+    }
+    else if (Array.isArray(input.formList[input.urlCustomValidation]['fields'][key]['value'])) {
+      input.formList[input.urlCustomValidation]['fields'][key]['value'].forEach((file, index) => {
+        formData.append(`${key}[]`, file);
+      });
+    }
+ 
+    
+    } 
+
+
+    const tab2 = ['File'];
+    if(tab2.includes(input.formList[input.urlCustomValidation]['fields'][key]['type'])) {
+      formData.append(key , input.formList[input.urlCustomValidation]['fields'][key]['value']);
+    }
+
+
+      const tab4 = ['Quill'];
+    if(tab4.includes(input.formList[input.urlCustomValidation]['fields'][key]['type'])) {
+      formData.append(key, cleanQuillContent(input.formList[input.urlCustomValidation]['fields'][key]['value'] || ''));
+    }
+
+
+   if (input.formList[input.urlCustomValidation]['fields'][key]['type'] === 'Repeater' ) {
+
+    input.formList[input.urlCustomValidation]['fields'][key]['value'].forEach((item, i) => {
+    Object.entries(item).forEach(([subKey, subValue]) => {
+
+       if(input.formList[input.urlCustomValidation]['fields'][key]['fields'][subKey]['type'] === 'Quill') {
+          subValue  = cleanQuillContent(subValue || '')
+      }
+
+      formData.append(`${key}[${i}][${subKey}]`, subValue);
+
+    });
+  });
+
+
+}
+
+
+   });
+
+router.post('/oran17485RRY4R4RD9448RK48K4RFRFIRU/valideur/framework', formData, {
+    forceFormData: true,
+    onError: (errors) => {
+     input.setError(input.urlCustomValidation,errors)
+    },
+    onSuccess: () => {
+      
+      if (action === 'creer') {
+          input.formList[input.urlCustomValidation]['info']['wizardCurrent'] = 1
+          input.cancelError(input.urlCustomValidation)
+          const notyf = new Notyf({ position: { x: 'right', y: 'top' } });
+          notyf.success(input.formList[input.urlCustomValidation]['info']['createMessage']);
+          input.formList = JSON.parse(JSON.stringify(input.formStart))
+          if(input.formList[input.urlCustomValidation]['info']['routeToRedirect'] != '') { 
+            router.visit(input.formList[input.urlCustomValidation]['info']['routeToRedirect']);
+            }
+      } else if (action === 'other') {
+          input.formList[input.urlCustomValidation]['info']['wizardCurrent'] = 1
+          input.cancelError(input.urlCustomValidation)
+          const notyf = new Notyf({ position: { x: 'right', y: 'top' } });
+          notyf.success(input.formList[input.urlCustomValidation]['info']['createMessage']);
+          input.formList = JSON.parse(JSON.stringify(input.formStart))
+      }
+      else if (action === 'next') {
+        nextValidate();
+      }
+
+
+
+    },
+  });
+
+
+}
+
+</script>
+
+<style lang="css" scoped>
+.conteneurForm {
+    display: grid;
+    grid-template-columns: repeat(v-bind(smCols), 1fr);
+    gap: 10px;
+  }
+@media (min-width: 640px) { 
+  .conteneurForm {
+    display: grid;
+    grid-template-columns: repeat(v-bind(mdCols), 1fr);
+  }
+}
+
+@media (min-width: 768px) { 
+  .conteneurForm {
+    display: grid;
+    grid-template-columns: repeat(v-bind(lgCols), 1fr);
+  }
+}
+
+@media (min-width: 1024px) { 
+  .conteneurForm {
+   display: grid;
+   grid-template-columns: repeat(v-bind(xlCols), 1fr);
+  
+  }
+}
+</style>

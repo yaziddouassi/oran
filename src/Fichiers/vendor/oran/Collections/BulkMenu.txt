@@ -1,0 +1,92 @@
+<template>
+    <div class="lg:grid lg:grid-cols-2 pt-[5px]">
+        <div>
+          <div class="h-[32px]" ref="menu2"  v-if="useCollectionStore.bulkTabs[props.collectionKey] != 0">
+           <div class="flex">
+           <div class="w-[32px] h-[32px] cursor-pointer" 
+           @click="open= !open">
+             <svg width="32" height="32" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="16" cy="8" r="2.5" fill="currentColor"/>
+                <circle cx="16" cy="16" r="2.5" fill="currentColor"/>
+                <circle cx="16" cy="24" r="2.5" fill="currentColor"/>
+              </svg>
+            </div>
+
+            <div class="pt-[5px] pl-[10px]"
+                v-if="useCollectionStore.bulkTabs[props.collectionKey] != 0 ">
+               <span>
+                 {{ useCollectionStore.bulkTabs[props.collectionKey].length }}
+               </span>
+                <span>
+               Selected &nbsp;
+             </span>
+             <span @click="useCollectionStore.resetActionIds(collectionKey)"
+              class="text-yellow-700 cursor-pointer hover:underline">
+              Clear Tabs
+           </span>
+           </div>
+        </div> 
+
+            <div  
+            class="p-[10px] pt-[20px] pb-[20px] bg-white border-gray-300 border-[1px]
+             rounded-[5px] w-[250px] mt-[5px] relative z-20" 
+             v-if=" useCollectionStore.bulkTabs[props.collectionKey] != 0 &&
+                    useCollectionStore.bulks[props.collectionKey] != 0 && open">
+                <template v-for="(value,index) in useCollectionStore.bulks[props.collectionKey]">
+                  
+                 
+
+                   <BulkContainer :collectionKey="props.collectionKey" :index="index" 
+                    :value="value" />
+
+
+                </template>
+            </div>
+           </div> 
+        </div>
+
+        <BulkFilters :collectionKey="props.collectionKey"  />
+
+
+    </div>
+</template>
+
+<script setup>
+import { Notyf } from 'notyf';
+import 'notyf/notyf.min.css';
+import { UseCollectionStore } from '../stores/useCollectionStore';
+import BulkFilters from './BulkFilters.vue';
+import { OranUseCore } from '../stores/oranusecore';
+import {ref, onMounted, onBeforeUnmount } from 'vue'
+import BulkContainer from './BulkContainer.vue';
+
+const props = defineProps({
+  collectionKey : {
+    type :  String
+  },
+});
+
+
+const useCollectionStore = UseCollectionStore()
+
+const notyf = new Notyf({ position: { x: 'right', y: 'top' } });
+
+const open = ref(false)
+const core = OranUseCore()
+const menu2 = ref(null)
+
+let stop
+
+onMounted(() => {
+  stop = core.clickOutside(menu2, () => {
+    open.value = false
+  }, {})
+})
+
+onBeforeUnmount(() => stop && stop())
+
+</script>
+
+<style lang="scss" scoped>
+
+</style>

@@ -1,0 +1,41 @@
+<template>
+    <div>
+        <template v-for="(value,key)  in useCollectionStore.filters[props.collectionKey]" >
+                 <FilterText v-if="value['type'] == 'Text'"
+                 :collection-key="props.collectionKey" :cle="key" />
+                 <FilterDate v-if="value['type'] == 'Date'"
+                 :collection-key="props.collectionKey" :cle="key" />
+                 <FilterNumber v-if="value['type'] == 'Number'"
+                 :collection-key="props.collectionKey" :cle="key" />
+                 <FilterSelect v-if="value['type'] == 'Select'"
+                 :collection-key="props.collectionKey" :cle="key" />
+                 <FilterCheckbox v-if="value['type'] == 'Checkbox'"
+                 :collection-key="props.collectionKey" :cle="key" />
+
+
+        </template>
+    </div>
+</template>
+
+<script setup>
+import { UseCollectionStore } from '../stores/useCollectionStore';
+import FilterText from '../Filters/FilterText.vue';
+import FilterDate from '../Filters/FilterDate.vue';
+import FilterNumber from '../Filters/FilterNumber.vue';
+import FilterSelect from '../Filters/FilterSelect.vue';
+import FilterCheckbox from '../Filters/FilterCheckbox.vue';
+
+const props = defineProps({
+  collectionKey : {
+    type :  String
+  },
+});
+
+const useCollectionStore = UseCollectionStore()
+
+
+</script>
+
+<style scoped>
+
+</style>

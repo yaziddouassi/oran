@@ -1,0 +1,117 @@
+<template>
+    <div class="lg:flex lg:justify-end">
+        <div class="lg:w-[300px] flex">
+            <div class="min-w-[50px] max-w-[50px] h-[48px]" ref="menu">
+                <div class="p-[8px] h-[48px]">
+                    <Svg3 @click="open = !open" />
+                </div>
+                <div class="w-[240px] border-[1px] border-gray-300 relative z-[50]
+                 bg-white p-[10px] rounded-[5px]"
+                    v-show="open">
+                  <FilterContainer :collection-key="props.collectionKey" /> 
+                </div>
+            </div>
+            <div class="w-full h-[48px] pt-[2px] border-[1px] border-gray-300 rounded-[22px] flex">
+                <div class="w-full pl-[10px]">
+                    <input type="text" placeholder="Search..."
+                        v-model="search"
+                        @keyup="onKeyup"
+                        class="w-full border-transparent focus:border-transparent focus:outline-none focus:ring-0">
+                </div>
+                <div class="w-[30px] pt-[10px] pl-[3px] cursor-pointer" @click="clearSearch">
+                    <Svg4 />
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+
+<script setup>
+import { UseCollectionStore } from '../stores/useCollectionStore';
+import Svg3 from '../Svgs/Svg3.vue';
+import Svg4 from '../Svgs/Svg4.vue';
+import { OranUseCore } from '../stores/oranusecore';
+import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { router } from '@inertiajs/vue3';
+import FilterContainer from './FilterContainer.vue';
+
+const props = defineProps({
+    collectionKey: {
+        type: String
+    },
+});
+
+const useCollectionStore = UseCollectionStore()
+const queryName = useCollectionStore.collections[props.collectionKey]['queryName']
+
+// Lit ?queryName=valeur dans l'URL, sinon chaîne vide
+const getQueryValue = () => {
+    return new URLSearchParams(window.location.search).get(queryName) ?? ''
+}
+
+const search = ref(getQueryValue())
+const open = ref(false)
+const core = OranUseCore()
+const menu = ref(null)
+
+// Visite l'URL courante en gardant les autres query params.
+// Si value est vide, on retire la query de recherche.
+const visitWithSearch = (value) => {
+    const params = new URLSearchParams(window.location.search)
+
+    if (value) {
+        params.set(queryName, value)
+    } else {
+        params.delete(queryName)
+    }
+
+    const queryString = params.toString()
+    const url = window.location.pathname + (queryString ? `?${queryString}` : '')
+
+    router.visit(url, {
+        method: 'get',
+        preserveState: false,
+        preserveScroll: true,
+        replace: true,
+    })
+}
+
+// Debounce 500ms sur keyup
+let debounceTimer = null
+const onKeyup = () => {
+    clearTimeout(debounceTimer)
+    debounceTimer = setTimeout(() => {
+        visitWithSearch(search.value.trim())
+    }, 500)
+}
+
+// Clic sur Svg4 : vide l'input et retire la query de l'URL
+const clearSearch = () => {
+    clearTimeout(debounceTimer)
+    search.value = ''
+    visitWithSearch('')
+}
+
+// Resynchronise l'input quand l'utilisateur utilise le bouton retour/avant
+const onPopState = () => {
+    search.value = getQueryValue()
+}
+
+let stop
+
+onMounted(() => {
+    window.addEventListener('popstate', onPopState)
+    stop = core.clickOutside(menu, () => {
+        open.value = false
+    }, {})
+})
+
+onBeforeUnmount(() => {
+    clearTimeout(debounceTimer)
+    window.removeEventListener('popstate', onPopState)
+    stop && stop()
+})
+</script>
+
+<style scoped>
+</style>

@@ -1,0 +1,95 @@
+<template>
+    <div class="min-[800px]:hidden h-[60px]">
+
+
+         <div class="fixed w-full top-0 right-0 left-0 bottom-0 z-[50]
+    text-[white] min-[800px]:hidden bg-black h-[60px] text-center flex">
+        <div class="w-[60px] pt-[15px]" >
+         <span class="material-icons text-[30px] cursor-pointer"
+          @click="input.showNavbar = true">
+            menu
+            </span>
+        </div>
+        <div class="h-[60px] w-full font-bold text-[26px] pt-[10px] ">
+            DASHBOARD
+         </div>
+         <div class="h-[60px] w-[60px] pt-[14px]">
+        <span class="material-icons text-[30px] cursor-pointer"
+        @click="input.showNavbar2 = true">
+         account_circle
+         </span>
+         </div>
+       </div>
+
+       <div v-show="input.showNavbar"
+       class="fixed top-0 left-0 w-full h-full z-[1000] bg-black text-white">
+          <div class="p-[10px]">
+           <Svg5 @click="input.showNavbar = false" />
+          </div>
+
+          <div class="px-[10px] max-w-[400px] m-auto">
+              <slot></slot>
+          </div>
+
+       </div>
+
+       <div v-show="input.showNavbar2"
+       class="fixed top-0 left-0 w-full h-full z-[1000] bg-black text-white">
+          <div class="p-[10px]">
+           <Svg5 @click="input.showNavbar2 = false" />
+          </div>
+
+          <div class="px-[10px] max-w-[400px] m-auto">
+              <div class="flex justify-center">
+                  <div>
+                      <span class="material-icons text-[30px] cursor-pointer">
+                          account_circle
+                       </span>
+                  </div>
+                  <div class="pl-[10px]">
+                    {{ page.props.auth.user.name }}
+                  </div>
+              </div>
+          </div>
+
+           <div class="px-[10px] max-w-[300px] m-auto">
+              <div class="flex justify-center border-white border-[1px]
+                    py-[10px] pt-[12px] rounded-[5px] cursor-pointer"
+                    @click="logout">
+                  <div>
+                      <span class="material-icons text-[30px] cursor-pointer">
+                          toggle_off
+                       </span>
+                  </div>
+                  <div class="pl-[10px]">
+                    Logout
+                  </div>
+              </div>
+          </div>
+
+       </div>
+
+
+
+    </div>
+</template>
+
+<script setup>
+import { Input } from '../stores/input';
+import Svg5 from '../Svgs/Svg5.vue';
+import { usePage } from '@inertiajs/vue3';
+import { router } from '@inertiajs/vue3'
+
+const input = Input()
+const page = usePage()
+
+const logout = () => {
+    if (confirm('Are you sure to Logout ?')) {
+        router.post('/oran17485RRY4R4RD9448RK48K4RFRFIRU/logout')
+    }
+}
+</script>
+
+<style scoped>
+
+</style>

@@ -1,0 +1,64 @@
+<template>
+                    <div class="formAction">
+                       <button  class=" p-2 h-[40px] 
+                              flex items-center justify-center" 
+                       @click="handleClick()">
+                          <span class="material-icons text-[20px] leading-none">
+                            {{ useCollectionStore.modalForms[props.collectionKey][props.index]['icon'] }}
+                         </span>
+                         <span>
+                            {{ useCollectionStore.modalForms[props.collectionKey][props.index]['label'] }}   
+                         </span>
+                        </button>
+                   </div>
+</template>
+
+<script setup>
+import { UseCollectionStore } from '../stores/useCollectionStore';
+import { computed } from "vue";
+import { Input } from '../stores/input';
+
+const props = defineProps({
+  collectionKey : {
+    type :  String
+  },
+  index : {
+    type :  String
+  },
+  item : {
+    type :  Object
+  },
+});
+
+const useCollectionStore = UseCollectionStore()
+const input = Input()
+
+const color = computed(() =>
+useCollectionStore.modalForms[props.collectionKey][props.index]['color']
+);
+const bg = computed(() =>
+useCollectionStore.modalForms[props.collectionKey][props.index]['bg']
+);
+
+const handleClick = () => {
+  input.customActionModal = true
+  input.urlCustomValidation = props.index
+
+  if(input.formList[input.urlCustomValidation]['info']['formType'] == 'updator' ||
+    input.formList[input.urlCustomValidation]['info']['formType'] == 'wizarUpdator'
+  ) {
+     input.putRecord(props.item)
+  }
+
+}
+
+</script>
+
+<style scoped>
+ .formAction {
+  color: v-bind(color);
+  background-color: v-bind(bg);
+  border-radius: 4px;
+}
+
+</style>

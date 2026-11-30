@@ -1,0 +1,52 @@
+<template>
+  <div class="flex justify-end">
+    <button
+      class="recordBtn p-2 h-[40px] flex items-center justify-center gap-1"
+      @click="handleClick()"
+    >
+      <span class="material-icons text-[20px] leading-none">
+        {{ info.icon }}
+      </span>
+      <span>
+        {{ info.label }}
+      </span>
+    </button>
+  </div>
+</template>
+
+<script setup>
+import { UseCollectionStore } from '../stores/useCollectionStore';
+import { Input } from '../stores/input';
+import { computed } from 'vue';
+
+const props = defineProps({
+  collectionKey: {
+    type: String
+  },
+});
+
+const useCollectionStore = UseCollectionStore()
+const input = Input()
+
+const info = computed(() =>
+  input.formList[useCollectionStore.collections[props.collectionKey]['urlCreation']]['info']
+);
+
+const color = computed(() => info.value.color);
+const bg = computed(() => info.value.bg);
+
+const handleClick = () => {
+  input.customActionModal = true
+  input.urlCustomValidation = useCollectionStore.collections[props.collectionKey]['urlCreation']
+}
+
+
+</script>
+
+<style scoped>
+.recordBtn {
+  color: v-bind(color);
+  background-color: v-bind(bg);
+  border-radius: 4px;
+}
+</style>

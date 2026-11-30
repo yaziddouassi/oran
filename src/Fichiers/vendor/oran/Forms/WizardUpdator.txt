@@ -1,0 +1,39 @@
+<template>
+    <div>
+        <template v-if="key != ''">
+             <div>
+              <Conteneur4 :form-key="key" :record="props.record" />
+              
+             </div>
+        </template>
+    </div>
+</template>
+
+<script setup>
+import { Input } from '../stores/input';
+import { ref } from 'vue';
+import Conteneur4 from './Conteneur4.vue';
+const props = defineProps({
+  formKey : {
+    type: String,
+    required: true
+  },
+  record : {
+    type: Object,
+    required: true
+  },
+})
+const input = Input()
+const key = ref('')
+Object.entries(input.formList).forEach(([cle, form]) => {
+
+if(props.formKey == form['idForm']) {
+    key.value = cle
+}
+});
+
+</script>
+
+<style lang="scss" scoped>
+
+</style>

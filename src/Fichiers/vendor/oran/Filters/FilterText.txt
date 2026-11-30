@@ -1,0 +1,101 @@
+<template>
+    <div>
+          <div class="first-letter:uppercase">
+            {{ useCollectionStore.filters[props.collectionKey][props.cle]['label'] }} </div>
+          <div class="w-full h-[48px] mb-[10px] pt-[2px] border-[1px] border-gray-300 rounded-[5px] flex">
+                <div class="w-full pl-[10px]">
+                    <input type="text"
+                        v-model="search"
+                        @keyup="onKeyup"
+                        class="w-full border-transparent focus:border-transparent 
+                        focus:outline-none focus:ring-0">
+                </div>
+                <div class="w-[30px] pt-[10px] pl-[3px] cursor-pointer" @click="clearSearch">
+                    <Svg4 />
+                </div>
+          </div>
+     </div>
+</template>
+
+<script setup>
+import { UseCollectionStore } from '../stores/useCollectionStore';
+import Svg4 from '../Svgs/Svg4.vue';
+import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { router } from '@inertiajs/vue3';
+
+const props = defineProps({
+  collectionKey : {
+    type :  String
+  },
+  cle : {
+    type :  String
+  },
+});
+
+const useCollectionStore = UseCollectionStore()
+
+const queryName = useCollectionStore.filters[props.collectionKey][props.cle]['query_name']
+
+// Lit ?queryName=valeur dans l'URL, sinon chaîne vide
+const getQueryValue = () => {
+    return new URLSearchParams(window.location.search).get(queryName) ?? ''
+}
+
+const search = ref(getQueryValue())
+
+// Visite l'URL courante en gardant les autres query params.
+// Si value est vide, on retire la query de recherche.
+const visitWithSearch = (value) => {
+    const params = new URLSearchParams(window.location.search)
+
+    if (value) {
+        params.set(queryName, value)
+    } else {
+        params.delete(queryName)
+    }
+
+    const queryString = params.toString()
+    const url = window.location.pathname + (queryString ? `?${queryString}` : '')
+
+    router.visit(url, {
+        method: 'get',
+        preserveState: false,
+        preserveScroll: true,
+        replace: true,
+    })
+}
+
+// Debounce 500ms sur keyup
+let debounceTimer = null
+const onKeyup = () => {
+    clearTimeout(debounceTimer)
+    debounceTimer = setTimeout(() => {
+        visitWithSearch(search.value.trim())
+    }, 500)
+}
+
+// Clic sur Svg4 : vide l'input et retire la query de l'URL
+const clearSearch = () => {
+    clearTimeout(debounceTimer)
+    search.value = ''
+    visitWithSearch('')
+}
+
+// Resynchronise l'input quand l'utilisateur utilise le bouton retour/avant
+const onPopState = () => {
+    search.value = getQueryValue()
+}
+
+onMounted(() => {
+    window.addEventListener('popstate', onPopState)
+})
+
+onBeforeUnmount(() => {
+    clearTimeout(debounceTimer)
+    window.removeEventListener('popstate', onPopState)
+})
+</script>
+
+<style scoped>
+
+</style>

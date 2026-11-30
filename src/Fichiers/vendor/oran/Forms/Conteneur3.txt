@@ -1,0 +1,312 @@
+<template>
+    <div>
+
+       <form @submit.prevent="insert('creer')" @keydown.enter.prevent>
+        <div class="conteneurForm">
+        <template  v-for="([key, field], index) in 
+        Object.entries(input.formList[formKey]['fields']).filter(([_, f]) => f.type !== 'Hidden')"
+        :key="key">
+
+             <InputText v-if="field.type === 'Text'" 
+             :FormKey="formKey"  :cle="key" />
+
+         <Textarea v-if="field.type === 'Textarea'" 
+       :FormKey="formKey" :cle="key" />
+
+        <InputNumber v-if="field.type === 'Number'" 
+       :FormKey="formKey" :cle="key" />
+
+       <Password v-if="field.type === 'Password'" 
+       :FormKey="formKey" :cle="key" />
+
+       <InputSelect v-if="field.type === 'Select'" 
+       :FormKey="formKey" :cle="key" />
+
+       <InputDate v-if="field.type === 'Date'" 
+       :FormKey="formKey" :cle="key" />
+
+       <InputRadio v-if="field.type === 'Radio'" 
+       :FormKey="formKey" :cle="key" />
+
+       <Checkbox v-if="field.type === 'Checkbox'" 
+       :FormKey="formKey" :cle="key" />
+
+       <CheckboxList v-if="field.type === 'CheckboxList'" 
+       :FormKey="formKey" :cle="key" />
+
+       <RichEditor v-if="field.type === 'Quill'" 
+       :FormKey="formKey" :cle="key" />
+
+       <InputFileEdit v-if="field.type === 'File'" 
+       :FormKey="formKey" :cle="key" />
+      
+       <Repeteur v-if="field.type === 'Repeater'" 
+       :FormKey="formKey" :cle="key" />
+
+       <Signature v-if="field.type === 'Signature'" 
+       :FormKey="formKey" :cle="key" />
+
+       <MultipleFileEdit v-if="field.type === 'MultipleFile'" 
+       :FormKey="formKey" :cle="key" />
+
+        <InputSelectCollection v-if="field.type === 'SelectCollection'" 
+       :FormKey="formKey" :cle="key" />
+
+        <MultiSelectCollection v-if="field.type === 'MultiSelectCollection'" 
+       :FormKey="formKey" :cle="key" /> 
+       
+
+        </template>
+        </div>
+
+        <div class="pt-[10px] pt-[0px]">
+                 <button class="bg-[blue] min-w-[100px] text-white p-[9px] rounded-[2px]" 
+                    type="submit">
+                     {{input.formList[formKey]['info']['updateLabel']  }}
+                 </button>
+                  &nbsp;
+            
+                 <button v-if="input.formList[formKey]['info']['createOther'] == 'yes'"
+                     type="button" @click="insert('other')" class="border-[1px] border-black min-w-[100px] text-black p-[9px] rounded-[2px]">
+                    {{input.formList[formKey]['info']['updateAndStayLabel']  }}  
+                 </button>
+        </div>
+        </form>
+
+
+    </div>
+</template>
+
+<script setup>
+import { router, usePage } from '@inertiajs/vue3';
+import { Input } from '../stores/input';
+import InputText from '../Inputs/InputText.vue';
+import Textarea from '../Inputs/Textarea.vue';
+import InputNumber from '../Inputs/InputNumber.vue';
+import Password from '../Inputs/Password.vue';
+import InputSelect from '../Inputs/InputSelect.vue';
+import InputDate from '../Inputs/InputDate.vue';
+import InputRadio from '../Inputs/InputRadio.vue';
+import Checkbox from '../Inputs/Checkbox.vue';
+import CheckboxList from '../Inputs/CheckboxList.vue';
+import RichEditor from '../Inputs/RichEditor.vue';
+import InputFileEdit from '../Inputs/InputFileEdit.vue';
+import MultipleFileEdit from '../Inputs/MultipleFileEdit.vue';
+import Signature from '../Inputs/Signature.vue';
+import Repeteur from '../Inputs/Repeteur.vue';
+import InputSelectCollection from '../Inputs/InputSelectCollection.vue';
+import MultiSelectCollection from '../Inputs/MultiSelectCollection.vue';
+import { Notyf } from 'notyf';
+import 'notyf/notyf.min.css';
+import { computed } from "vue";
+
+const props = defineProps({
+  formKey : {
+    type: String,
+    required: true
+  },
+   record : {
+    type: Object,
+    required: true
+  },
+})
+
+const input = Input()
+
+const smCols = computed(() =>
+ input.formList?.[props.formKey]?.info?.grid?.sm || 1
+);
+const mdCols = computed(() =>
+ input.formList?.[props.formKey]?.info?.grid?.md || 1
+);
+const lgCols = computed(() =>
+ input.formList?.[props.formKey]?.info?.grid?.lg || 1
+);
+const xlCols = computed(() =>
+ input.formList?.[props.formKey]?.info?.grid?.xl || 1
+);
+
+
+function initField() {
+  
+  Object.entries(props.record).forEach(([key, value]) => {
+  
+
+  if(key in input.formList[props.formKey]['fields']) {
+
+
+const tab1 = ['Text','Date','Number','Hidden','Select','Checkbox','Radio','Quill','Textarea','Signature',
+  ,'SelectCollection'
+];
+
+if(tab1.includes(input.formList[props.formKey]['fields'][key]['type'])) {
+
+input.formList[props.formKey]['fields'][key]['value'] = value
+}
+
+
+else if(input.formList[props.formKey]['fields'][key]['type']  == 'File') {
+input.formList[props.formKey]['fields'][key]['options']['urlRecord'] = value
+}
+
+else if(input.formList[props.formKey]['fields'][key]['type']  === 'CheckboxList'  || 
+   input.formList[props.formKey]['fields'][key]['type']  === 'Repeater' ||
+  input.formList[props.formKey]['fields'][key]['type']  === 'MultiSelectCollection') {
+
+  const data = new Proxy(
+  JSON.parse(value),
+  {}
+);
+  input.formList[props.formKey]['fields'][key]['value'] = data
+}
+
+
+else if(input.formList[props.formKey]['fields'][key]['type']  === 'MultipleFile') {
+
+
+ const data = new Proxy(
+ JSON.parse(value) ,
+  {}
+);
+
+ input.formList[props.formKey]['fields'][key]['options']['existingFiles'] = data
+
+}
+
+  }
+});
+
+
+
+} 
+
+initField()
+
+
+function insert(action) {
+const formData = new FormData();
+
+formData.append('oranFormKey4R4RD9448RK48K4RFRFIRUddjeddnszusnideddjskeje' ,props.formKey);
+formData.append('id',props.record['id'] );
+
+Object.keys(input.formList[props.formKey]['fields']).forEach((key) => {
+     
+ const tab1 = ['MultipleFile']
+    if (tab1.includes(input.formList[props.formKey]['fields'][key]['type'])) {
+    if(!input.formList[props.formKey]['fields'][key]['value'] || input.formList[props.formKey]['fields'][key]['value'].length === 0) {
+      formData.append(key, '');
+    }
+    else if (Array.isArray(input.formList[props.formKey]['fields'][key]['value'])) {
+      input.formList[props.formKey]['fields'][key]['value'].forEach((file, index) => {
+        formData.append(`${key}[]`, file);
+      });
+    }
+ 
+    const  temp = input.formList[props.formKey]['fields'][key]['options']['existingFiles'] || '[]';
+    const index = key + '_newtab'
+    formData.append(index, JSON.stringify(temp));
+    
+    } 
+
+
+    const tab2 = ['File'];
+    if(tab2.includes(input.formList[props.formKey]['fields'][key]['type'])) {
+      formData.append(key , input.formList[props.formKey]['fields'][key]['value']);
+    }
+
+     const tab3 = [
+      'Text','Date','Hidden','Select','Number','Radio','Checkbox','CheckboxList','Password','Textarea'
+        ,'Signature','SelectCollection','MultiSelectCollection'];
+    if (tab3.includes(input.formList[props.formKey]['fields'][key]['type'])) {
+      formData.append(key, input.formList[props.formKey]['fields'][key]['value']);
+    }
+
+      const tab4 = ['Quill'];
+    if(tab4.includes(input.formList[props.formKey]['fields'][key]['type'])) {
+      formData.append(key, cleanQuillContent(input.formList[props.formKey]['fields'][key]['value'] || ''));
+    }
+
+
+   if (input.formList[props.formKey]['fields'][key]['type'] === 'Repeater' ) {
+
+    input.formList[props.formKey]['fields'][key]['value'].forEach((item, i) => {
+    Object.entries(item).forEach(([subKey, subValue]) => {
+
+       if(input.formList[props.formKey]['fields'][key]['fields'][subKey]['type'] === 'Quill') {
+          subValue  = cleanQuillContent(subValue || '')
+      }
+
+      formData.append(`${key}[${i}][${subKey}]`, subValue);
+
+    });
+  });
+
+
+}
+     
+
+
+   });
+
+router.post('/oran17485RRY4R4RD9448RK48K4RFRFIRU/valideur/framework', formData, {
+    forceFormData: true,
+    onError: (errors) => {
+     input.setError(props.formKey,errors)
+    },
+    onSuccess: () => {
+      
+      if (action === 'creer') {
+          input.cancelError(props.formKey)
+          const notyf = new Notyf({ position: { x: 'right', y: 'top' } });
+          notyf.success(input.formList[props.formKey]['info']['createMessage']);
+          initField()
+          if(input.formList[props.formKey]['info']['routeToRedirect'] != '') {
+              router.visit(input.formList[props.formKey]['info']['routeToRedirect']);
+          }
+      } else if (action === 'other') {
+          input.cancelError(props.formKey)
+          const notyf = new Notyf({ position: { x: 'right', y: 'top' } });
+          notyf.success(input.formList[props.formKey]['info']['createMessage']);
+          initField()
+      }
+
+
+
+    },
+  });
+
+
+}
+
+</script>
+
+<style lang="css" scoped>
+
+.conteneurForm {
+    display: grid;
+    grid-template-columns: repeat(v-bind(smCols), 1fr);
+    gap: 10px;
+  }
+@media (min-width: 640px) { 
+  .conteneurForm {
+    display: grid;
+    grid-template-columns: repeat(v-bind(mdCols), 1fr);
+  }
+}
+
+@media (min-width: 768px) { 
+  .conteneurForm {
+    display: grid;
+    grid-template-columns: repeat(v-bind(lgCols), 1fr);
+  }
+}
+
+@media (min-width: 1024px) { 
+  .conteneurForm {
+   display: grid;
+   grid-template-columns: repeat(v-bind(xlCols), 1fr);
+  
+  }
+}
+
+</style>

@@ -1,0 +1,38 @@
+<template>
+    <div>
+              <span v-if="!useCollectionStore.bulkTabs[props.collectionKey].includes(props.ide)"
+                 @click="useCollectionStore.AddActionIds(collectionKey,ide)"
+                 class="w-4 h-4 inline-block">
+                    <Svg1 />
+                </span>
+
+                <span v-if="useCollectionStore.bulkTabs[props.collectionKey].includes(props.ide)"
+                 @click="useCollectionStore.RemoveActionIds(collectionKey,ide)"
+                class="inline-block">
+                  <Svg2 />
+                  </span>
+    </div>
+</template>
+
+<script setup>
+import Svg1 from '../Svgs/Svg1.vue';
+import Svg2 from '../Svgs/Svg2.vue';
+import { UseCollectionStore } from '../stores/useCollectionStore';
+
+const props = defineProps({
+  collectionKey : {
+    type :  String
+  },
+   ide : {
+    type: Number,
+    required: true
+  },
+});
+
+const useCollectionStore = UseCollectionStore()
+
+</script>
+
+<style lang="scss" scoped>
+
+</style>

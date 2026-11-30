@@ -1,0 +1,133 @@
+<template>
+  <div class="w-full mb-[5px]">
+    <div>
+      <span class="font-bold"> {{  input.formList[props.FormKey]['fields'][props.cle]['options']['label']}}</span>
+    </div>
+
+    <div class="space-y-2 mt-2">
+      <div
+        v-for="(option, index) in options"
+        :key="option"
+        class="flex items-center space-x-2"
+      >
+        <input
+          :disabled="input.formList[props.FormKey]['fields'][props.cle]['options']['readOnly'] === 'yes'"
+          type="checkbox"
+          class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+          :value="option"
+          v-model="input.formList[props.FormKey]['fields'][props.cle]['value']"
+        />
+        <label class="text-sm">
+          {{ labels[index] }}
+        </label>
+      </div>
+    </div>
+
+    <div v-if="input.errors[FormKey]" class="text-[red]">
+        <span v-if="input.errors[FormKey][cle]">
+            {{ input.errors[FormKey][cle] }}
+        </span>
+    </div>
+
+  </div>
+</template>
+
+<script setup>
+import { onMounted, watch } from 'vue'
+import { computed } from "vue";
+import { Input } from '../stores/input';
+
+const props = defineProps({
+  FormKey : {
+    type :  String
+  },
+  cle : {
+    type :  String
+  },
+});
+
+
+const input = Input()
+
+const smSpan = computed(() =>
+input.formList?.[props.FormKey]?.['fields']?.[props.cle]?.['options']?.['colSpan']?.['sm'] || 1 
+);
+
+const mdSpan = computed(() =>
+input.formList?.[props.FormKey]?.['fields']?.[props.cle]?.['options']?.['colSpan']?.['md'] || 1 
+);
+
+const lgSpan = computed(() =>
+input.formList?.[props.FormKey]?.['fields']?.[props.cle]?.['options']?.['colSpan']?.['lg'] || 1 
+);
+
+const xlSpan = computed(() =>
+input.formList?.[props.FormKey]?.['fields']?.[props.cle]?.['options']?.['colSpan']?.['xl'] || 1 
+);
+
+
+const options = input.formList[props.FormKey]['fields'][props.cle]['options']?.contents || []
+const labels =  input.formList[props.FormKey]['fields'][props.cle]['options']?.labels || []
+
+function tab1InclutTab2(tab1, tab2) {
+  return tab2.every(item => tab1.includes(item))
+}
+
+// Nettoyage de la valeur au montage (ex: string JSON → tableau)
+onMounted(() => {
+  const currentValue = input.formList[props.FormKey]['fields'][props.cle]['value']
+  if (typeof currentValue === 'string') {
+    try {
+      const parsed = JSON.parse(currentValue)
+      if (Array.isArray(parsed)) {
+        input.formList[props.FormKey]['fields'][props.cle]['value'] = parsed
+      } else {
+        input.formList[props.FormKey]['fields'][props.cle]['value'] = []
+      }
+    } catch {
+      input.formList[props.FormKey]['fields'][props.cle]['value'] = []
+    }
+  }
+})
+
+// Watch pour valider que toutes les valeurs sont valides
+watch(
+  () => input.formList[props.FormKey]['fields'][props.cle]['value'],
+  (newValue) => {
+    const allowed = input.formList[props.FormKey]['fields'][props.cle]['options']?.contents || []
+
+    // S'il y a des éléments dans la valeur qui ne sont pas valides, on réinitialise
+    const isArray = Array.isArray(newValue)
+    const isValid = isArray && newValue.every(item => allowed.includes(item))
+
+    if (!isValid) {
+      input.formList[props.FormKey]['fields'][props.cle]['value'] = []
+    }
+  },
+  { immediate: true }
+)
+</script>
+
+<style lang="css" scoped>
+.boite {
+  grid-column: span v-bind(smSpan);
+}
+
+@media (min-width: 640px) { 
+  .boite {
+  grid-column: span v-bind(mdSpan);
+}
+}
+
+@media (min-width: 768px) { 
+  .boite {
+  grid-column: span v-bind(lgSpan);
+}
+}
+
+@media (min-width: 1024px) { 
+ .boite {
+  grid-column: span v-bind(xlSpan);
+}
+}
+</style>

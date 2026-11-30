@@ -1,0 +1,47 @@
+<template>
+  <Link :href="props.href" @click="input.showNavbar = false"> 
+    <div
+        :class="[
+            'flex rounded-[4px] max-[799px]:justify-center',
+            isActive ? 'py-[6px] pt-[8px] text-black bg-white justify-center' : 'py-[4px] text-white bg-black'
+        ]"
+    >
+        <div class="">
+            <span class="material-icons">
+                {{ props.icon }}
+            </span>
+        </div>
+        <div class="pl-[10px] ">
+            {{ props.label }}
+        </div>
+    </div>
+  </Link>
+</template>
+
+<script setup>
+import { computed } from 'vue';
+import { Link, usePage } from '@inertiajs/vue3';
+import { Input } from '../stores/input';
+
+const props = defineProps({
+    href: {
+        type: String
+    },
+    label: {
+        type: String
+    },
+    icon: {
+        type: String
+    }
+});
+
+const page = usePage();
+const input = Input()
+
+const isActive = computed(() => {
+    // "https://monsite.com/admin/posts" => "/admin/posts"
+    const path = new URL(props.href, 'http://localhost').pathname;
+
+    return page.url.includes(path);
+});
+</script>

@@ -1,0 +1,52 @@
+<template>
+    <div>
+        <div class="max-[799px]:hidden min-w-[240px] max-w-[240px] 
+       bg-black text-white h-full min-h-[100vh] p-[10px] pt-[5px]">
+          <slot></slot>
+
+          <div class="flex mt-[5px]">
+                  <div>
+                      <span class="material-icons text-[30px] cursor-pointer">
+                          account_circle
+                       </span>
+                  </div>
+                  <div class="pl-[10px]">
+                    {{ page.props.auth.user.name }}
+                  </div>
+            </div>
+
+          <div class="flex justify-center border-white border-[1px]
+                    py-[10px] pt-[12px] rounded-[5px] cursor-pointer
+                    mt-[10px]"
+                    @click="logout">
+                  <div>
+                      <span class="material-icons text-[30px] cursor-pointer">
+                          toggle_off
+                       </span>
+                  </div>
+                  <div class="pl-[10px]">
+                    Logout
+                  </div>
+            </div>
+
+        </div>
+    </div>
+</template>
+
+<script setup>
+import { router } from '@inertiajs/vue3'
+import { usePage } from '@inertiajs/vue3';
+
+const page = usePage()
+
+const logout = () => {
+    if (confirm('Are you sure to Logout ?')) {
+        router.post('/oran17485RRY4R4RD9448RK48K4RFRFIRU/logout')
+    }
+}
+
+</script>
+
+<style scoped>
+
+</style>

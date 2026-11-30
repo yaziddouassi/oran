@@ -1,0 +1,28 @@
+<template>
+
+            <template v-for="(value,index) in useCollectionStore.modalForms[props.collectionKey]">
+               <ModalFormBtn :item="props.item" :index="index" :collection-key="props.collectionKey" />   
+            </template>
+
+</template>
+
+<script setup>
+import { UseCollectionStore } from '../stores/useCollectionStore';
+import ModalFormBtn from './ModalFormBtn.vue';
+
+const props = defineProps({
+  collectionKey : {
+    type :  String
+  },
+  item : {
+    type :  Object
+  },
+});
+
+const useCollectionStore = UseCollectionStore()
+
+</script>
+
+<style lang="scss" scoped>
+
+</style>

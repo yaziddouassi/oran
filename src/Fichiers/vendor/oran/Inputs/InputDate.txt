@@ -1,0 +1,110 @@
+<template>
+  <div class="w-full mb-[5px]">
+     <div>
+       <span class="font-bold"> {{  input.formList[props.FormKey]['fields'][props.cle]['options']['label']}}</span>
+     </div>
+     
+    <div v-if="input.formList[props.FormKey]['fields'][props.cle]['type2'] ==='Date'">
+        <input class="w-full h-[50px]
+      border-[darkblue] border-[1px] "
+         :readonly="input.formList[props.FormKey]['fields'][props.cle]['options']['readOnly'] ==='yes'"
+         type="date" v-model="input.formList[props.FormKey]['fields'][props.cle]['value']"
+         :min="input.formList[props.FormKey]['fields'][props.cle]['options'].min !== 'infinite' ?
+                 input.formList[props.FormKey]['fields'][props.cle]['options'].min : null"
+           :max="input.formList[props.FormKey]['fields'][props.cle]['options'].max !== 'infinite' ? 
+                 input.formList[props.FormKey]['fields'][props.cle]['options'].max : null"
+          :step="input.formList[props.FormKey]['fields'][props.cle]['options'].step"
+         >
+     </div>
+
+     <div v-if="input.formList[props.FormKey]['fields'][props.cle]['type2'] ==='DateTimeLocal'">
+        <input class="w-full h-[50px]
+      border-[darkblue] border-[1px] "
+         :readonly="input.formList[props.FormKey]['fields'][props.cle]['options']['readOnly'] ==='yes'"
+         type="datetime-local" v-model="input.form[props.FormKey]['fields'][props.cle]['value']"
+         :min="input.formList[props.FormKey]['fields'][props.cle]['options'].min !== 'infinite' ?
+                 input.formList[props.FormKey]['fields'][props.cle]['options'].min : null"
+           :max="input.formList[props.FormKey]['fields'][props.cle]['options'].max !== 'infinite' ? 
+                 input.formList[props.FormKey]['fields'][props.cle]['options'].max : null"
+          :step="input.formList[props.FormKey]['fields'][props.cle]['options'].step"
+         >
+     </div>
+
+      <div v-if="input.formList[props.FormKey]['fields'][props.cle]['type2'] ==='Time'">
+        <input class="w-full h-[50px]
+      border-[darkblue] border-[1px] "
+         :readonly="input.formList[props.FormKey]['fields'][props.cle]['options']['readOnly'] ==='yes'"
+         type="time" v-model="input.form[props.FormKey]['fields'][props.cle]['value']"
+         :min="input.formList[props.FormKey]['fields'][props.cle]['options'].min !== 'infinite' ?
+                 input.formList[props.FormKey]['fields'][props.cle]['options'].min : null"
+           :max="input.formList[props.FormKey]['fields'][props.cle]['options'].max !== 'infinite' ? 
+                 input.formList[props.FormKey]['fields'][props.cle]['options'].max : null"
+          :step="input.formList[props.FormKey]['fields'][props.cle]['options'].step"
+         >
+     </div>
+    
+      <div v-if="input.errors[FormKey]" class="text-[red]">
+        <span v-if="input.errors[FormKey][cle]">
+            {{ input.errors[FormKey][cle] }}
+        </span>
+     </div>
+    
+ </div>
+ </template>
+<script setup>
+import { computed } from "vue";
+import { Input } from '../stores/input';
+
+const props = defineProps({
+  FormKey : {
+    type :  String
+  },
+  cle : {
+    type :  String
+  },
+});
+
+const input = Input()
+
+const smSpan = computed(() =>
+input.formList?.[props.FormKey]?.['fields']?.[props.cle]?.['options']?.['colSpan']?.['sm'] || 1 
+);
+
+const mdSpan = computed(() =>
+input.formList?.[props.FormKey]?.['fields']?.[props.cle]?.['options']?.['colSpan']?.['md'] || 1 
+);
+
+const lgSpan = computed(() =>
+input.formList?.[props.FormKey]?.['fields']?.[props.cle]?.['options']?.['colSpan']?.['lg'] || 1 
+);
+
+const xlSpan = computed(() =>
+input.formList?.[props.FormKey]?.['fields']?.[props.cle]?.['options']?.['colSpan']?.['xl'] || 1 
+);
+
+
+</script>
+
+<style lang="css" scoped>
+.boite {
+  grid-column: span v-bind(smSpan);
+}
+
+@media (min-width: 640px) { 
+  .boite {
+  grid-column: span v-bind(mdSpan);
+}
+}
+
+@media (min-width: 768px) { 
+  .boite {
+  grid-column: span v-bind(lgSpan);
+}
+}
+
+@media (min-width: 1024px) { 
+ .boite {
+  grid-column: span v-bind(xlSpan);
+}
+}
+</style>

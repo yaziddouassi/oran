@@ -1,0 +1,251 @@
+<template>
+  <div class="boite w-full mb-[5px]">
+    <div>
+      <span class="font-bold">{{ opts.label }}</span>
+    </div>
+
+    <div class="h-[50px] grandconteneur" ref="grandconteneurRef">
+      <div class="petitconteneur w-full h-[50px] flex" @click="show = true">
+        <div class="w-full">
+          <input
+            class="w-full h-[50px] border-[darkblue] border-[1px]"
+            :class="opts.lazyLoad ? 'bg-white' : 'bg-white'"
+            type="text"
+            v-model="opts.querySearch"
+            @keyup="!opts.lazyLoad && chargerDebounce()"
+            @keyup.enter="opts.lazyLoad && rechercher()"
+          />
+        </div>
+
+        <div
+          class="w-[36px] pt-[4px] pl-[9px] h-[50px] border-[darkblue] border-[1px] cursor-pointer"
+          :class="opts.lazyLoad ? 'bg-white' : 'bg-white'"
+        >
+          <span class="text-[26px]" @click.stop="effacerRecherche()">x</span>
+        </div>
+
+        <div
+          v-if="opts.lazyLoad"
+          class="w-[50px] pt-[13px] pl-[11px] h-[50px] bg-white border-[darkblue] border-[1px] cursor-pointer"
+          @click.stop="rechercher()"
+        >
+          <span class="material-icons">search</span>
+        </div>
+      </div>
+
+      <div
+        v-show="show"
+        class="w-full bg-[white] text-black rounded-[5px] relative z-5 p-[10px]"
+      >
+        <div v-if="loading" class="text-center">...</div>
+
+        <template v-else>
+          <div v-if="!opts.contents || opts.contents.length === 0" class="text-center text-gray-500">
+            No result
+          </div>
+
+          <div class="flex">
+             <div class="border-[red] border-[1px] p-[3px] rounded-[3px]
+                        cursor-pointer"
+                  @click="show=false">
+              Close
+             </div>
+          </div>
+
+          <div v-for="(valeur, index) in opts.contents" :key="valeur + '-' + index">
+            <span @click="putValue(valeur)" class="cursor-pointer">
+              {{ valeur }} - {{ opts.labels?.[index] }}
+            </span>
+          </div>
+        </template>
+
+        <div class="text-center text-[24px] font-bold">
+          <span v-if="isFirstPage" class="text-[#DDD]">&lt;&lt;</span>
+          <span v-else class="cursor-pointer" @click.stop="pagePrecedente()">&lt;&lt;</span>
+          &nbsp; &nbsp;
+          <span v-if="!hasMore" class="text-[#DDD]">&gt;&gt;</span>
+          <span v-else class="cursor-pointer" @click.stop="pageSuivante()">&gt;&gt;</span>
+        </div>
+
+        <div class="text-center">
+          Page <span>{{ page }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="pt-[5px]" v-if="input.formList[props.FormKey]['fields'][props.cle]['value'][props.cle2][props.cle3] != ''">
+      <button type="button" class="border-[1px] border-black p-[4px] px-[10px] rounded-[3px]">
+        {{ input.formList[props.FormKey]['fields'][props.cle]['value'][props.cle2][props.cle3] }} &nbsp;
+        <span class="text-[22px] text-[red] font-bold" @click="putValue('')">x</span>
+      </button>
+    </div>
+
+    <div v-if="input.errors[`${props.FormKey}.${props.cle}.${props.cle2}.${props.cle3}`]" class="text-[red]">
+           {{ input.errors[`${props.FormKey}.${props.cle}.${props.cle2}.${props.cle3}`] }}
+    </div>
+
+  </div>
+</template>
+
+<script setup>
+import { computed, ref, onMounted, onBeforeUnmount } from 'vue';
+import axios from 'axios';
+import { Input } from '../stores/input';
+
+const props = defineProps({
+  FormKey: { type: String },
+  cle: { type: String },
+  cle2 : {
+    type :  Number
+  },
+  cle3 : {
+    type :  String
+  },
+});
+
+const input = Input();
+
+const show = ref(false);
+const loading = ref(false);
+const hasMore = ref(true);
+const grandconteneurRef = ref(null);
+const debounceTimer = ref(null);
+let requestId = 0;
+
+/* Raccourcis */
+const field = computed(() => input.formList[props.FormKey]['fields'][props.cle]['fields'][props.cle3]);
+const opts = computed(() => field.value['options']);
+
+/* Pagination calculée (plus de compteur manuel) */
+const pageSize = computed(() => Number(opts.value.limitStart) || 10);
+const skip = computed(() => Number(opts.value.numberToskip) || 0);
+const page = computed(() => Math.floor(skip.value / pageSize.value) + 1);
+const isFirstPage = computed(() => skip.value === 0);
+
+/* colSpan */
+
+const smSpan = computed(() =>
+input.formList?.[props.FormKey]?.['fields']?.[props.cle]?.['fields']?.[props.cle3]?.['options']?.['colSpan']?.['sm'] || 1 
+);
+
+const mdSpan = computed(() =>
+input.formList?.[props.FormKey]?.['fields']?.[props.cle]?.['fields']?.[props.cle3]?.['options']?.['colSpan']?.['md'] || 1 
+);
+
+const lgSpan = computed(() =>
+input.formList?.[props.FormKey]?.['fields']?.[props.cle]?.['fields']?.[props.cle3]?.['options']?.['colSpan']?.['lg'] || 1 
+);
+
+const xlSpan = computed(() =>
+input.formList?.[props.FormKey]?.['fields']?.[props.cle]?.['fields']?.[props.cle3]?.['options']?.['colSpan']?.['xl'] || 1 
+); 
+
+/* Actions */
+function putValue(value) {
+  input.formList[props.FormKey]['fields'][props.cle]['value'][props.cle2][props.cle3] = value;
+  show.value = false;
+}
+
+function rechercher() {
+  charger(0);
+}
+
+function effacerRecherche() {
+  if (opts.value.querySearch !== '') {
+    opts.value.querySearch = '';
+    charger(0);
+  }
+}
+
+function chargerDebounce() {
+  clearTimeout(debounceTimer.value);
+  debounceTimer.value = setTimeout(() => charger(0), 700);
+}
+
+function pageSuivante() {
+  if (hasMore.value) charger(skip.value + pageSize.value);
+}
+
+function pagePrecedente() {
+  if (!isFirstPage.value) charger(Math.max(0, skip.value - pageSize.value));
+}
+
+/* Chargement : un seul point d'entrée, avec l'offset voulu */
+async function charger(nouveauSkip = 0) {
+  const myId = ++requestId;
+  loading.value = true;
+  show.value = true;
+
+  try {
+    const { data } = await axios.post('/oran17485RRY4R4RD9448RK48K4RFRFIRU/valideur/select', {
+      colonneContent: opts.value.colonneContent,
+      colonneLabel: opts.value.colonneLabel,
+      queryList: opts.value.queryList,
+      fillables: opts.value.fillables,
+      model: opts.value.model,
+      numberToskip: nouveauSkip,
+      limit: pageSize.value,              // constant : taille d'une page
+      querySearch: opts.value.querySearch,
+      formKey : props.FormKey,
+    });
+
+    // Réponse obsolète (une requête plus récente a été lancée)
+    if (myId !== requestId) return;
+
+    // Page suivante vide : on reste sur la page actuelle
+    if (nouveauSkip > 0 && data.rempli === 'non') {
+      hasMore.value = false;
+      return;
+    }
+
+    opts.value.numberToskip = nouveauSkip;
+    opts.value.limit = pageSize.value;
+    opts.value.contents = data.contents;
+    opts.value.labels = data.labels;
+
+    // S'il y a moins de lignes que la taille de page, c'est la dernière page
+    hasMore.value = data.contents.length >= pageSize.value;
+  } catch (error) {
+    console.error(error);
+  } finally {
+    if (myId === requestId) loading.value = false;
+  }
+}
+
+/* Fermeture au clic extérieur */
+function handleClickOutside(event) {
+  if (grandconteneurRef.value && !grandconteneurRef.value.contains(event.target)) {
+    show.value = false;
+  }
+}
+
+onMounted(() => document.addEventListener('click', handleClickOutside));
+onBeforeUnmount(() => {
+  document.removeEventListener('click', handleClickOutside);
+  clearTimeout(debounceTimer.value);
+});
+</script>
+
+<style lang="css" scoped>
+.boite {
+  grid-column: span v-bind(smSpan);
+}
+
+@media (min-width: 640px) { 
+  .boite {
+  grid-column: span v-bind(mdSpan);
+}
+}
+
+@media (min-width: 768px) { 
+  .boite {
+  grid-column: span v-bind(lgSpan);
+}
+}
+
+@media (min-width: 1024px) { 
+ .boite {
+  grid-column: span v-bind(xlSpan);
+}
+}
+</style>

@@ -1,0 +1,81 @@
+<template>
+      <div class="p-[3px] rounded-[4px]  pl-[3px] mb-[5px]  text-[14px] flex bulkContainer"  
+                      @click="handleClick(props.index)">
+                      <div class="cursor-pointer">
+                      <span class="material-icons">
+                      {{ props.value['icon'] }}
+                      </span>
+                      </div>
+                      <div class="pt-[3px] cursor-pointer hover:underline">
+                      <span>
+                        {{ props.value['label'] }}
+                      </span>
+                      </div>
+     </div>
+</template>
+
+<script setup>
+import { computed } from "vue";
+import { Notyf } from 'notyf';
+import 'notyf/notyf.min.css';
+import { useForm } from '@inertiajs/vue3'
+import { UseCollectionStore } from '../stores/useCollectionStore';
+
+const props = defineProps({
+    collectionKey: {
+        type: String
+    },
+    value: {
+        type: Object
+    },
+    index: {
+        type: String
+    },
+});
+
+
+const useCollectionStore = UseCollectionStore()
+
+const notyf = new Notyf({ position: { x: 'right', y: 'top' } });
+
+const bg = computed(() =>
+ props.value.bg  
+);
+
+const color = computed(() =>
+ props.value.color 
+);
+
+const handleClick = (cle) => {
+    console.log('hello')
+  if (confirm(useCollectionStore.bulks[props.collectionKey][cle].confirmation)) {
+
+    const form = useForm({
+         actionIds:  useCollectionStore.bulkTabs[props.collectionKey],
+         oranFormKey4R4RD9448RK48K4RFRFIRUddjeddnszusnideddjskeje: useCollectionStore.bulks[props.collectionKey][cle].url,
+     })
+    
+    form.post('/oran17485RRY4R4RD9448RK48K4RFRFIRU/valideur/framework', {
+     preserveScroll: true,
+     preserveState: true,
+     onSuccess: () => {
+      useCollectionStore.resetActionIds(props.collectionKey)
+      notyf.success(useCollectionStore.bulks[props.collectionKey][cle].message);
+    }
+
+     })
+
+  } else {
+    
+  } 
+}
+
+
+</script>
+
+<style scoped>
+.bulkContainer {
+  background:  v-bind(bg);
+  color: v-bind(color);
+}
+</style>

@@ -1,0 +1,76 @@
+<template>
+    <div>
+        <label class="w-full h-[48px] mb-[10px] px-[10px] border-[1px] border-gray-300 rounded-[5px] flex items-center gap-[10px] cursor-pointer">
+            <input type="checkbox"
+                v-model="checked"
+                @change="onChange"
+                class="cursor-pointer focus:outline-none focus:ring-0">
+            <span class="first-letter:uppercase">
+                {{ useCollectionStore.filters[props.collectionKey][props.cle]['label'] }}
+            </span>
+        </label>
+    </div>
+</template>
+
+<script setup>
+import { UseCollectionStore } from '../stores/useCollectionStore';
+import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { router } from '@inertiajs/vue3';
+
+const props = defineProps({
+  collectionKey : {
+    type :  String
+  },
+  cle : {
+    type :  String
+  },
+});
+
+const useCollectionStore = UseCollectionStore()
+
+const queryName = useCollectionStore.filters[props.collectionKey][props.cle]['query_name']
+
+// Lit ?queryName=true|false dans l'URL.
+// Absent de l'URL => false (décochée). Présent => true uniquement si la valeur est "true".
+const getQueryValue = () => {
+    const value = new URLSearchParams(window.location.search).get(queryName)
+    return value === 'true'
+}
+
+const checked = ref(getQueryValue())
+
+// Visite l'URL courante en gardant les autres query params.
+// La query prend la valeur "true" ou "false".
+const visitWithChecked = (value) => {
+    const params = new URLSearchParams(window.location.search)
+
+    params.set(queryName, value ? 'true' : 'false')
+
+    const queryString = params.toString()
+    const url = window.location.pathname + (queryString ? `?${queryString}` : '')
+
+    router.visit(url, {
+        method: 'get',
+        preserveState: false,
+        preserveScroll: true,
+        replace: true,
+    })
+}
+
+const onChange = () => {
+    visitWithChecked(checked.value)
+}
+
+// Resynchronise la checkbox quand l'utilisateur utilise le bouton retour/avant
+const onPopState = () => {
+    checked.value = getQueryValue()
+}
+
+onMounted(() => {
+    window.addEventListener('popstate', onPopState)
+})
+
+onBeforeUnmount(() => {
+    window.removeEventListener('popstate', onPopState)
+})
+</script>

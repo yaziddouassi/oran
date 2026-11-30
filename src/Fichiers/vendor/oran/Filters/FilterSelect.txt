@@ -1,0 +1,110 @@
+<template>
+    <div>
+        <div class="first-letter:uppercase">
+            {{ filter.label }}
+        </div>
+
+        <div class="w-full h-[48px] mb-[10px] pt-[2px] border-[1px] border-gray-300 rounded-[5px] flex">
+            <div class="w-full pl-[10px]">
+                <select
+                    v-model="search"
+                    @change="onChange"
+                    class="w-full border-transparent focus:border-transparent
+                           focus:outline-none focus:ring-0"
+                >
+                    <option disabled value="">-- Choose --</option>
+                    <option
+                        v-for="(content, key) in filter.options.contents"
+                        :key="key"
+                        :value="String(content)"
+                    >
+                        {{ filter.options.labels[key] }}
+                    </option>
+                </select>
+            </div>
+
+            <div class="w-[30px] pt-[10px] pl-[3px] cursor-pointer" @click="clearSearch">
+                <Svg4 />
+            </div>
+        </div>
+    </div>
+</template>
+
+<script setup>
+import { UseCollectionStore } from '../stores/useCollectionStore'
+import Svg4 from '../Svgs/Svg4.vue'
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
+import { router } from '@inertiajs/vue3'
+
+const props = defineProps({
+    collectionKey: {
+        type: String,
+    },
+    cle: {
+        type: String,
+    },
+})
+
+const useCollectionStore = UseCollectionStore()
+
+// Raccourci vers le filtre courant
+const filter = computed(() => useCollectionStore.filters[props.collectionKey][props.cle])
+
+const queryName = filter.value.query_name
+
+// Lit ?queryName=valeur dans l'URL, sinon chaîne vide
+const getQueryValue = () => {
+    return new URLSearchParams(window.location.search).get(queryName) ?? ''
+}
+
+const search = ref(getQueryValue())
+
+// Visite l'URL courante en gardant les autres query params.
+// Si value est vide, on retire la query de recherche.
+const visitWithSearch = (value) => {
+    const params = new URLSearchParams(window.location.search)
+
+    if (value) {
+        params.set(queryName, value)
+    } else {
+        params.delete(queryName)
+    }
+
+    const queryString = params.toString()
+    const url = window.location.pathname + (queryString ? `?${queryString}` : '')
+
+    router.visit(url, {
+        method: 'get',
+        preserveState: false,
+        preserveScroll: true,
+        replace: true,
+    })
+}
+
+// Changement du select : pas de debounce nécessaire
+const onChange = () => {
+    visitWithSearch(String(search.value ?? '').trim())
+}
+
+// Clic sur Svg4 : réinitialise le select et retire la query de l'URL
+const clearSearch = () => {
+    search.value = ''
+    visitWithSearch('')
+}
+
+// Resynchronise le select quand l'utilisateur utilise le bouton retour/avant
+const onPopState = () => {
+    search.value = getQueryValue()
+}
+
+onMounted(() => {
+    window.addEventListener('popstate', onPopState)
+})
+
+onBeforeUnmount(() => {
+    window.removeEventListener('popstate', onPopState)
+})
+</script>
+
+<style scoped>
+</style>

@@ -1,0 +1,81 @@
+<template>
+                    <div class="sideaction">
+                       <button  class=" p-2 h-[40px] 
+                              flex items-center justify-center" 
+                       @click="handleClick()">
+                          <span class="material-icons text-[20px] leading-none">
+                            {{ useCollectionStore.sideActions[props.collectionKey][props.index]['icon'] }}
+                         </span>
+                         <span>
+                            {{ useCollectionStore.sideActions[props.collectionKey][props.index]['label'] }}   
+                         </span>
+                        </button>
+                   </div>
+</template>
+
+<script setup>
+import { Notyf } from 'notyf';
+import 'notyf/notyf.min.css';
+import { useForm } from '@inertiajs/vue3'
+import { UseCollectionStore } from '../stores/useCollectionStore';
+import { computed } from "vue";
+
+const props = defineProps({
+  collectionKey : {
+    type :  String
+  },
+  index : {
+    type :  String
+  },
+  item : {
+    type :  Object
+  },
+});
+
+const useCollectionStore = UseCollectionStore()
+
+
+const color = computed(() =>
+useCollectionStore.sideActions[props.collectionKey][props.index]['color']
+);
+const bg = computed(() =>
+useCollectionStore.sideActions[props.collectionKey][props.index]['bg']
+);
+
+const notyf = new Notyf({ position: { x: 'right', y: 'top' } });
+
+const handleClick = () => {
+  if (confirm(useCollectionStore.sideActions[props.collectionKey][props.index].confirmation)) {
+
+    const form = useForm({
+         actionIds:  useCollectionStore.sideActions[props.collectionKey],
+         oranFormKey4R4RD9448RK48K4RFRFIRUddjeddnszusnideddjskeje: useCollectionStore.sideActions[props.collectionKey][props.index].url,
+     })
+    
+    form.post('/oran17485RRY4R4RD9448RK48K4RFRFIRU/valideur/framework', {
+     preserveScroll: true,
+     preserveState: true,
+     onSuccess: () => {
+      useCollectionStore.resetActionIds(props.collectionKey)
+      notyf.success(useCollectionStore.sideActions[props.collectionKey][props.index].message);
+    }
+
+     })
+
+  } else {
+    
+  }
+}
+
+
+
+</script>
+
+<style scoped>
+ .sideaction {
+  color: v-bind(color);
+  background-color: v-bind(bg);
+  border-radius: 4px;
+}
+
+</style>

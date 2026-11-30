@@ -1,0 +1,84 @@
+<template>
+    <div class="w-full mb-[5px]">
+      <div>
+        <span class="font-bold"> {{  input.formList[props.FormKey]['fields'][props.cle]['options']['label']}}</span>
+
+      </div>
+  
+      <div class="flex items-center gap-2">
+        <input
+          :disabled="input.formList[props.FormKey]['fields'][props.cle]['options']['readOnly'] === 'yes'"
+          type="checkbox"
+          v-model="input.formList[props.FormKey]['fields'][props.cle]['value']"
+          class="w-5 h-5"
+        />
+        
+      </div>
+  
+      <div v-if="input.errors[FormKey]" class="text-[red]">
+        <span v-if="input.errors[FormKey][cle]">
+            {{ input.errors[FormKey][cle] }}
+        </span>
+      </div>
+
+    </div>
+  </template>
+  
+  <script setup>
+  import { computed } from "vue";
+  import { Input } from '../stores/input';
+
+const props = defineProps({
+  FormKey : {
+    type :  String
+  },
+  cle : {
+    type :  String
+  },
+});
+
+
+const input = Input()
+
+const smSpan = computed(() =>
+input.formList?.[props.FormKey]?.['fields']?.[props.cle]?.['options']?.['colSpan']?.['sm'] || 1 
+);
+
+const mdSpan = computed(() =>
+input.formList?.[props.FormKey]?.['fields']?.[props.cle]?.['options']?.['colSpan']?.['md'] || 1 
+);
+
+const lgSpan = computed(() =>
+input.formList?.[props.FormKey]?.['fields']?.[props.cle]?.['options']?.['colSpan']?.['lg'] || 1 
+);
+
+const xlSpan = computed(() =>
+input.formList?.[props.FormKey]?.['fields']?.[props.cle]?.['options']?.['colSpan']?.['xl'] || 1 
+);
+
+  
+</script>
+
+<style lang="css" scoped>
+.boite {
+  grid-column: span v-bind(smSpan);
+}
+
+@media (min-width: 640px) { 
+  .boite {
+  grid-column: span v-bind(mdSpan);
+}
+}
+
+@media (min-width: 768px) { 
+  .boite {
+  grid-column: span v-bind(lgSpan);
+}
+}
+
+@media (min-width: 1024px) { 
+ .boite {
+  grid-column: span v-bind(xlSpan);
+}
+}
+</style>

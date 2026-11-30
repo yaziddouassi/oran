@@ -1,0 +1,32 @@
+<template>
+   <Link :href="props.href" @click="input.showNavbar = false"> 
+     <div
+        :class="[
+            'text-white text-center p-[6px] font-bold rounded-[3px] text-[22px] border-white border-[1px]',
+            isActive ? 'bg-blue-700' : 'bg-black'
+        ]"
+     >
+         {{ props.label }}
+     </div>
+    </Link>
+</template>
+
+<script setup>
+import { computed } from 'vue';
+import { Link, usePage } from '@inertiajs/vue3';
+import { Input } from '../stores/input';
+
+const props = defineProps({
+    href: {
+        type: String
+    },
+    label: {
+        type: String
+    }
+});
+
+const page = usePage();
+const input = Input()
+
+const isActive = computed(() => page.url === props.href);
+</script>

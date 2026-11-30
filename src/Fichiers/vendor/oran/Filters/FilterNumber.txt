@@ -1,0 +1,121 @@
+<template>
+    <div>
+          <div class="first-letter:uppercase">
+            {{ useCollectionStore.filters[props.collectionKey][props.cle]['label'] }} </div>
+          <div class="w-full h-[48px] mb-[10px] pt-[2px] border-[1px] border-gray-300 rounded-[5px] flex">
+                <div class="w-full pl-[10px]">
+                    <input type="number"
+                        v-model="number"
+                        :min="min"
+                        :max="max"
+                        :step="step"
+                        @input="onInput"
+                        class="w-full border-transparent focus:border-transparent 
+                        focus:outline-none focus:ring-0">
+                </div>
+                <div class="w-[30px] pt-[10px] pl-[3px] cursor-pointer" @click="clearNumber">
+                    <Svg4 />
+                </div>
+          </div>
+     </div>
+</template>
+
+<script setup>
+import { UseCollectionStore } from '../stores/useCollectionStore';
+import Svg4 from '../Svgs/Svg4.vue';
+import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { router } from '@inertiajs/vue3';
+
+const props = defineProps({
+  collectionKey : {
+    type :  String
+  },
+  cle : {
+    type :  String
+  },
+  min : {
+    type : Number,
+    default : undefined
+  },
+  max : {
+    type : Number,
+    default : undefined
+  },
+  step : {
+    type : [Number, String],
+    default : 1
+  },
+});
+
+const useCollectionStore = UseCollectionStore()
+
+const queryName = useCollectionStore.filters[props.collectionKey][props.cle]['query_name']
+
+// Lit ?queryName=valeur dans l'URL, sinon chaîne vide
+// (on garde une chaîne vide plutôt que null pour que l'input number reste propre)
+const getQueryValue = () => {
+    const value = new URLSearchParams(window.location.search).get(queryName)
+    return value === null || value === '' ? '' : Number(value)
+}
+
+const number = ref(getQueryValue())
+
+// Visite l'URL courante en gardant les autres query params.
+// Si value est vide, on retire la query du nombre.
+const visitWithNumber = (value) => {
+    const params = new URLSearchParams(window.location.search)
+
+    if (value !== '' && value !== null && !Number.isNaN(value)) {
+        params.set(queryName, value)
+    } else {
+        params.delete(queryName)
+    }
+
+    const queryString = params.toString()
+    const url = window.location.pathname + (queryString ? `?${queryString}` : '')
+
+    router.visit(url, {
+        method: 'get',
+        preserveState: false,
+        preserveScroll: true,
+        replace: true,
+    })
+}
+
+// Debounce 500ms sur input
+// (@input plutôt que @keyup : les flèches haut/bas et la molette ne déclenchent pas keyup)
+let debounceTimer = null
+const onInput = () => {
+    clearTimeout(debounceTimer)
+    debounceTimer = setTimeout(() => {
+        // v-model sur type="number" renvoie un Number, ou '' si le champ est vide
+        visitWithNumber(number.value)
+    }, 500)
+}
+
+// Clic sur Svg4 : vide l'input et retire la query de l'URL
+const clearNumber = () => {
+    clearTimeout(debounceTimer)
+    number.value = ''
+    visitWithNumber('')
+}
+
+// Resynchronise l'input quand l'utilisateur utilise le bouton retour/avant
+const onPopState = () => {
+    number.value = getQueryValue()
+}
+
+onMounted(() => {
+    window.addEventListener('popstate', onPopState)
+})
+
+onBeforeUnmount(() => {
+    clearTimeout(debounceTimer)
+    window.removeEventListener('popstate', onPopState)
+})
+</script>
+
+<style scoped>
+/* Optionnel : masque les flèches natives du navigateur */
+
+</style>

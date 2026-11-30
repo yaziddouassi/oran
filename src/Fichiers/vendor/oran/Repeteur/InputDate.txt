@@ -1,0 +1,114 @@
+<template>
+  <div class="w-full mb-[5px]">
+     <div>
+       <span class="font-bold"> {{  input.formList[props.FormKey]['fields'][props.cle]['fields'][props.cle3]['options']['label']}}</span>
+     </div>
+     
+      <div v-if="input.formList[props.FormKey]['fields'][props.cle]['fields'][props.cle3]['type2'] === 'Date'">
+        <input class="w-full h-[50px]
+      border-[darkblue] border-[1px]"
+         :readonly="input.formList[props.FormKey]['fields'][props.cle]['fields'][props.cle3]['options']['readOnly'] === 'yes'"
+         type="date" v-model="input.formList[props.FormKey]['fields'][props.cle]['value'][props.cle2][props.cle3]"
+         :min="input.formList[props.FormKey]['fields'][props.cle]['fields'][props.cle3]['options'].min !== 'infinite' ?
+               input.formList[props.FormKey]['fields'][props.cle]['fields'][props.cle3]['options'].min : null"
+           :max="input.formList[props.FormKey]['fields'][props.cle]['fields'][props.cle3]['options'].max !== 'infinite' ? 
+                 input.formList[props.FormKey]['fields'][props.cle]['fields'][props.cle3]['options'].max : null"
+          :step="input.formList[props.FormKey]['fields'][props.cle]['fields'][props.cle3]['options'].step"
+         >
+     </div>
+
+     <div v-if="input.formList[props.FormKey]['fields'][props.cle]['fields'][props.cle3]['type2'] === 'DateTimeLocal'">
+        <input class="w-full h-[50px]
+      border-[darkblue] border-[1px]"
+         :readonly="input.formList[props.FormKey]['fields'][props.cle]['fields'][props.cle3]['options']['readOnly'] === 'yes'"
+         type="datetime-local" v-model="input.formList[props.FormKey]['fields'][props.cle]['value'][props.cle2][props.cle3]"
+         :min="input.formList[props.FormKey]['fields'][props.cle]['fields'][props.cle3]['options'].min !== 'infinite' ?
+               input.formList[props.FormKey]['fields'][props.cle]['fields'][props.cle3]['options'].min : null"
+           :max="input.formList[props.FormKey]['fields'][props.cle]['fields'][props.cle3]['options'].max !== 'infinite' ? 
+                 input.formList[props.FormKey]['fields'][props.cle]['fields'][props.cle3]['options'].max : null"
+         :step="input.formList[props.FormKey]['fields'][props.cle]['fields'][props.cle3]['options'].step"
+         >
+     </div>
+
+    <div v-if="input.formList[props.FormKey]['fields'][props.cle]['fields'][props.cle3]['type2'] === 'Time'">
+        <input class="w-full h-[50px]
+      border-[darkblue] border-[1px]"
+         :readonly="input.formList[props.FormKey]['fields'][props.cle]['fields'][props.cle3]['options']['readOnly'] === 'yes'"
+         type="time" v-model="input.formList[props.FormKey]['fields'][props.cle]['value'][props.cle2][props.cle3]"
+         :min="input.formList[props.FormKey]['fields'][props.cle]['fields'][props.cle3]['options'].min !== 'infinite' ?
+               input.formList[props.FormKey]['fields'][props.cle]['fields'][props.cle3]['options'].min : null"
+           :max="input.formList[props.FormKey]['fields'][props.cle]['fields'][props.cle3]['options'].max !== 'infinite' ? 
+                 input.formList[props.FormKey]['fields'][props.cle]['fields'][props.cle3]['options'].max : null"
+          :step="input.formList[props.FormKey]['fields'][props.cle]['fields'][props.cle3]['options'].step"
+         >
+     </div>
+    
+     <div v-if="input.errors[`${props.FormKey}.${props.cle}.${props.cle2}.${props.cle3}`]" class="text-[red]">
+           {{ input.errors[`${props.FormKey}.${props.cle}.${props.cle2}.${props.cle3}`] }}
+     </div>
+    
+    
+ </div>
+ </template>
+<script setup>
+import { computed } from "vue";
+import { Input } from '../stores/input';
+
+const props = defineProps({
+  FormKey : {
+    type :  String
+  },
+  cle : {
+    type :  String
+  },
+  cle2 : {
+    type :  Number
+  },
+  cle3 : {
+    type :  String
+  },
+});
+
+const input = Input()
+
+const smSpan = computed(() =>
+input.formList?.[props.FormKey]?.['fields']?.[props.cle]?.['fields']?.[props.cle3]?.['options']?.['colSpan']?.['sm'] || 1 
+);
+
+const mdSpan = computed(() =>
+input.formList?.[props.FormKey]?.['fields']?.[props.cle]?.['fields']?.[props.cle3]?.['options']?.['colSpan']?.['md'] || 1 
+);
+
+const lgSpan = computed(() =>
+input.formList?.[props.FormKey]?.['fields']?.[props.cle]?.['fields']?.[props.cle3]?.['options']?.['colSpan']?.['lg'] || 1 
+);
+
+const xlSpan = computed(() =>
+input.formList?.[props.FormKey]?.['fields']?.[props.cle]?.['fields']?.[props.cle3]?.['options']?.['colSpan']?.['xl'] || 1 
+); 
+
+</script>
+
+<style lang="css" scoped>
+.boiteSmall {
+  grid-column: span v-bind(smSpan);
+}
+
+@media (min-width: 640px) { 
+  .boiteSmall{
+  grid-column: span v-bind(mdSpan);
+}
+}
+
+@media (min-width: 768px) { 
+  .boiteSmall {
+  grid-column: span v-bind(lgSpan);
+}
+}
+
+@media (min-width: 1024px) { 
+ .boiteSmall {
+  grid-column:  span v-bind(xlSpan);
+}
+}
+</style>

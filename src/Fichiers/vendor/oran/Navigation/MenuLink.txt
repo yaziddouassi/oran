@@ -1,0 +1,59 @@
+<template>
+    <Link :href="props.href" @click="input.showNavbar = false"> 
+    <div
+        :class="[
+            'flex rounded-[4px] max-[799px]:justify-center',
+            isActive ? 'py-[6px] pt-[8px] text-black bg-white justify-center' : 'py-[4px] text-white bg-black'
+        ]"
+    >
+        <div class="">
+            <span class="material-icons">
+                {{ props.icon }}
+            </span>
+        </div>
+        <div class="pl-[10px] ">
+            {{ props.label }}
+        </div>
+    </div>
+  </Link>
+</template>
+
+<script setup>
+import { Input } from '../stores/input';
+import { computed } from 'vue';
+import { Link, usePage } from '@inertiajs/vue3';
+
+const props = defineProps({
+    menuName: {
+        type: String
+    },
+    href: {
+        type: String
+    },
+    label: {
+        type: String
+    },
+    icon: {
+        type: String
+    }
+});
+
+const page = usePage();
+const input = Input()
+
+const isActive = computed(() => {
+    
+    const path = new URL(props.href, 'http://localhost').pathname;
+    if(page.url.includes(path)) {
+       input.menuList[props.menuName] = true
+    }
+    return page.url.includes(path);
+});
+
+
+
+</script>
+
+<style lang="scss" scoped>
+
+</style>
