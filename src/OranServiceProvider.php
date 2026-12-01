@@ -24,6 +24,7 @@ class OranServiceProvider extends ServiceProvider
 
            $this->commands([
             \Oran\Admin\Commands\MakePanelCommand::class,
+            \Oran\Admin\Commands\InstallorCommand::class,
         ]);
     }
 }
