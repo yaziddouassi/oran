@@ -44,12 +44,13 @@ const handleClick = () => {
   input.customActionModal = true
   input.urlCustomValidation = props.index
 
+  input.currentId = props.item.id
+
   if(input.formList[input.urlCustomValidation]['info']['formType'] == 'updator' ||
     input.formList[input.urlCustomValidation]['info']['formType'] == 'wizarUpdator'
   ) {
      input.putRecord(props.item)
   }
-
 }
 
 </script>

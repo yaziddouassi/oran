@@ -148,7 +148,7 @@ const formData = new FormData();
     formData.append('oranSaveActive', 'yes');
   }
   
-  formData.append('id',props.record['id'] );
+  formData.append('id', input.currentId );
 
   formData.append('oranWizardStep',input.formList[input.urlCustomValidation]['info']['wizardCurrent']);
 
@@ -226,6 +226,7 @@ router.post('/oran17485RRY4R4RD9448RK48K4RFRFIRU/valideur/framework', formData, 
       if (action === 'creer') {
           input.formList[input.urlCustomValidation]['info']['wizardCurrent'] = 1
           input.cancelError(input.urlCustomValidation)
+          input.customActionModal = false
           const notyf = new Notyf({ position: { x: 'right', y: 'top' } });
           notyf.success(input.formList[input.urlCustomValidation]['info']['createMessage']);
           if(input.formList[input.urlCustomValidation]['info']['routeToRedirect'] != '') { 

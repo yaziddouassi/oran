@@ -116,7 +116,7 @@ function insert(action) {
 const formData = new FormData();
 
 formData.append('oranFormKey4R4RD9448RK48K4RFRFIRUddjeddnszusnideddjskeje' ,input.urlCustomValidation);
-formData.append('id',props.record['id'] );
+formData.append('id', input.currentId );
 
 Object.keys(input.formList[input.urlCustomValidation]['fields']).forEach((key) => {
      
@@ -188,6 +188,7 @@ router.post('/oran17485RRY4R4RD9448RK48K4RFRFIRU/valideur/framework', formData, 
       
       if (action === 'creer') {
           input.cancelError(input.urlCustomValidation)
+          input.customActionModal = false
           const notyf = new Notyf({ position: { x: 'right', y: 'top' } });
           notyf.success(input.formList[input.urlCustomValidation]['info']['createMessage']);
           if(input.formList[input.urlCustomValidation]['info']['routeToRedirect'] != '') {

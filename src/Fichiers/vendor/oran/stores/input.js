@@ -12,6 +12,7 @@ export const Input = defineStore('counter', {
     customActionModal: false,
     formType : '',
     urlCustomValidation : '',
+    currentId : 0 ,
     isAnimated : 'off' ,
     showNavbar : false,
     showNavbar2 : false,
