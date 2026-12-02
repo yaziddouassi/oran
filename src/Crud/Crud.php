@@ -9,8 +9,8 @@ use Inertia\Inertia;
 
 class Crud 
 {
-    public array $formList;
-    public array $formListServer;
+    public array $formList  = [];
+    public array $formListServer = [];
     public $record = null;
 
     public $collections = [] ;
