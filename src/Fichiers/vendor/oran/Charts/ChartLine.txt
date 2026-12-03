@@ -1,5 +1,5 @@
 <template>
-    <div class="pb-[10px] bg-[#DDD] min-h-[calc(50vh-46px)] flex items-center">
+    <div class="pb-[10px] border-[1px] border-gray-200 min-h-[calc(50vh-46px)] flex items-center">
       <div class="w-full">
         <!-- Chart Wrapper (responsive padding trick) -->
         <div style="position: relative; width: 100%; padding-top: 85%;">

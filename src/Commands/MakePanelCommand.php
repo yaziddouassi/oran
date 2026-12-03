@@ -484,7 +484,7 @@ VUE;
 <template>
     <div class="min-[800px]:flex w-full" >
        <Sidebar/>
-       <div class="min-h-[100vh] w-full overflow-x-auto  bg-[#CFCFCF]">
+       <div class="min-h-[100vh] w-full overflow-x-auto  bg-white">
            <Navbar/>
 
             <div class="grid max-[600px]:grid-cols-1

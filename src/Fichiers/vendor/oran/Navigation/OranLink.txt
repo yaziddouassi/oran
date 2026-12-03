@@ -3,7 +3,8 @@
     <div
         :class="[
             'flex rounded-[4px] max-[799px]:justify-center',
-            isActive ? 'py-[6px] pt-[8px] text-black bg-white justify-center' : 'py-[4px] text-white bg-black'
+            isActive ? 'py-[6px] pt-[8px] text-white bg-blue-600 border-[1px] border-white justify-center' : 
+            'py-[4px] text-white bg-black'
         ]"
     >
         <div class="">
