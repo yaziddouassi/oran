@@ -95,7 +95,7 @@ class Crud
         $this->formList[$url]['info']['grid'] = ['sm' =>  1 , 'md' => 2 , 'lg' => 2 , 'xl' => 2];
         $this->formList[$url]['info']['wizardActive'] = 'no';
         $this->formList[$url]['info']['wizard'] = [];
-        $this->formList[$url]['info']['wizardCurrent'] = 2;
+        $this->formList[$url]['info']['wizardCurrent'] = 1;
 
         $this->formList[$url]['info']['createOther'] = 'yes';
         $this->formList[$url]['info']['updateAndStay'] = 'no';
