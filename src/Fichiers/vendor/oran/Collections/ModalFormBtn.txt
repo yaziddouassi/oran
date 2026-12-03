@@ -47,7 +47,7 @@ const handleClick = () => {
   input.currentId = props.item.id
 
   if(input.formList[input.urlCustomValidation]['info']['formType'] == 'updator' ||
-    input.formList[input.urlCustomValidation]['info']['formType'] == 'wizarUpdator'
+    input.formList[input.urlCustomValidation]['info']['formType'] == 'wizardUpdator'
   ) {
      input.putRecord(props.item)
   }
