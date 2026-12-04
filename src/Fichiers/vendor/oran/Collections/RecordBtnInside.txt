@@ -38,6 +38,7 @@ const bg = computed(() => info.value.bg);
 const handleClick = () => {
   input.customActionModal = true
   input.urlCustomValidation = useCollectionStore.collections[props.collectionKey]['urlCreation']
+  input.formList[input.urlCustomValidation]['info']['wizardCurrent'] = 1
 }
 
 

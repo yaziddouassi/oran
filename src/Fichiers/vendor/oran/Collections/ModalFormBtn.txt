@@ -43,7 +43,7 @@ useCollectionStore.modalForms[props.collectionKey][props.index]['bg']
 const handleClick = () => {
   input.customActionModal = true
   input.urlCustomValidation = props.index
-
+  input.formList[input.urlCustomValidation]['info']['wizardCurrent'] = 1
   input.currentId = props.item.id
 
   if(input.formList[input.urlCustomValidation]['info']['formType'] == 'updator' ||
