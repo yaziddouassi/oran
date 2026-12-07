@@ -160,22 +160,27 @@ class Crud
       
     }
 
-      public function addCollection(array $options): void
+      public function addCollection(array $options): self
     {
          if (isset($options['records']) && is_callable($options['records'])) {
                $options['records'] = ($options['records'])();
              }
-
-        
         $url = encrypt($options['className']);
         $this->collectionUrlTemoin = $options['collection'] ;
         $this->collections[$this->collectionUrlTemoin] = $options;
         $this->collections[$this->collectionUrlTemoin]['className'] = $url;
         $this->collections[$this->collectionUrlTemoin]['urlCreation'] = ''; 
+        $this->collections[$this->collectionUrlTemoin]['urlDirection'] = '';
         $this->bulkTabs[$this->collectionUrlTemoin] = [];
         $this->permissions[$url] = $options['permissions'] ;
         unset($this->collections[$this->collectionUrlTemoin]['permissions']);
+        return $this;
     } 
+
+    public function urlDirection(string $urlDirection): self {
+        $this->collections[$this->collectionUrlTemoin]['urlDirection'] = $urlDirection;
+        return $this;
+    }
 
     public function addCollectionBulk(array $options): void
     {
