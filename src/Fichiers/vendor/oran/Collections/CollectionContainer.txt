@@ -1,0 +1,36 @@
+<template>
+    <div  v-if="page.props.crud.collections[props.collectionKey]"
+    class="bg-white border-[1px] border-gray-200 rounded-[5px]">
+      <div class="overflow-x-auto p-[10px] pt-[5px]">
+         <RecordBtn :collection-key="props.collectionKey" /> 
+         <BulkMenu :collection-key="props.collectionKey" />
+
+         <div>
+            <slot></slot>
+         </div>
+
+        <Paginator :records="page.props.crud.collections[props.collectionKey]['records']"  />
+      </div>
+    </div>
+</template>
+
+<script setup>
+import Paginator from '../Paginations/Paginator.vue';
+import BulkMenu from './BulkMenu.vue';
+import RecordBtn from './RecordBtn.vue';
+import { usePage } from '@inertiajs/vue3';
+
+const props = defineProps({
+  collectionKey : {
+    type: String,
+    required: true
+  },
+})
+
+const page = usePage()
+
+</script>
+
+<style scoped>
+
+</style>
