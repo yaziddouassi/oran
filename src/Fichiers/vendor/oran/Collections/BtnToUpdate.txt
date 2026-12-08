@@ -1,0 +1,27 @@
+<template>
+    <div v-if="useCollectionStore.collections[props.collectionKey]['urlDirection'] != '' ">
+        <BtnToUpdateInside :item="item" :collection-key="props.collectionKey" />
+    </div>
+</template>
+
+<script setup>
+import { UseCollectionStore } from '../stores/useCollectionStore';
+import BtnToUpdateInside from './BtnToUpdateInside.vue';
+import { Input } from '../stores/input';
+
+const props = defineProps({
+  collectionKey: {
+    type: String
+  },
+   item : {
+    type :  Object
+  },
+});
+
+const useCollectionStore = UseCollectionStore()
+const input = Input()
+</script>
+
+<style scoped>
+
+</style>

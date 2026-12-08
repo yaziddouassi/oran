@@ -1,0 +1,39 @@
+<template>
+   <Link :href="url"> 
+               <button  class="text-white bg-[blue] rounded-[4px] p-2 h-[40px] 
+                              flex items-center justify-center" >
+                         <span class="material-icons text-[20px] leading-none">
+                           edit
+                         </span>
+               </button>
+   </Link> 
+</template>
+
+<script setup>
+import { UseCollectionStore } from '../stores/useCollectionStore';
+import { Input } from '../stores/input';
+import { Link } from '@inertiajs/vue3';
+import { ref } from 'vue';
+
+const props = defineProps({
+  collectionKey: {
+    type: String
+  },
+   item : {
+    type :  Object
+  },
+});
+
+const useCollectionStore = UseCollectionStore()
+const input = Input()
+
+
+const url = ref();
+url.value = useCollectionStore.collections[props.collectionKey]['urlDirection'] + '/edit/' + props.item.id
+
+
+</script>
+
+<style scoped>
+
+</style>

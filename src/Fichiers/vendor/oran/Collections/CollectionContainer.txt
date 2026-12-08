@@ -2,8 +2,9 @@
     <div  v-if="page.props.crud.collections[props.collectionKey]"
     class="bg-white border-[1px] border-gray-200 rounded-[5px]">
       <div class="overflow-x-auto p-[10px] pt-[5px]">
-         <RecordBtn :collection-key="props.collectionKey" /> 
-         <BulkMenu :collection-key="props.collectionKey" />
+          <RecordBtn :collection-key="props.collectionKey" />
+          <RecordBtnCreate :collection-key="props.collectionKey" /> 
+          <BulkMenu :collection-key="props.collectionKey" />
 
          <div>
             <slot></slot>
@@ -18,6 +19,7 @@
 import Paginator from '../Paginations/Paginator.vue';
 import BulkMenu from './BulkMenu.vue';
 import RecordBtn from './RecordBtn.vue';
+import RecordBtnCreate from './RecordBtnCreate.vue';
 import { usePage } from '@inertiajs/vue3';
 
 const props = defineProps({

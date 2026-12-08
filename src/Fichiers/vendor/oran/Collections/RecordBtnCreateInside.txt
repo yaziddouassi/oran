@@ -1,0 +1,54 @@
+<template>
+ <div>
+    <Link :href="url">
+    <div class="flex justify-end">
+      <button
+        class="recordBtnCreate p-2 h-[40px] flex items-center justify-center gap-1">
+         <span class="material-icons text-[20px] leading-none">
+          {{ info.icon }}
+         </span>
+         <span>
+           {{ info.label }}
+         </span>
+       </button>
+     </div>
+     </Link>
+  </div>
+
+</template>
+
+<script setup>
+import { UseCollectionStore } from '../stores/useCollectionStore';
+import { Input } from '../stores/input';
+import { computed } from 'vue';
+import { Link } from '@inertiajs/vue3';
+import { ref } from 'vue';
+
+const props = defineProps({
+  collectionKey: {
+    type: String
+  },
+});
+
+const useCollectionStore = UseCollectionStore()
+const input = Input()
+
+const info = computed(() =>
+  input.formList[useCollectionStore.collections[props.collectionKey]['urlCreation']]['info']
+);
+
+const color = computed(() => info.value.color);
+const bg = computed(() => info.value.bg);
+
+const url = ref();
+url.value = useCollectionStore.collections[props.collectionKey]['urlDirection'] + '/create'
+
+</script>
+
+<style scoped>
+.recordBtnCreate {
+  color: v-bind(color);
+  background-color: v-bind(bg);
+  border-radius: 4px;
+}
+</style>
