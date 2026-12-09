@@ -1,6 +1,6 @@
 <template>
     <div class="pb-[15px] pt-[15px]
- bg-[#DDD]   flex
+ bg-white border-[1px] border-gray-200 flex
  items-center justify-center" style="color: black;">
 
 
