@@ -1,18 +1,18 @@
 <template>
  <div>
-    <Link :href="url">
     <div class="flex justify-end">
+      <Link :href="url">
       <button
         class="recordBtnCreate p-2 h-[40px] flex items-center justify-center gap-1">
          <span class="material-icons text-[20px] leading-none">
-          {{ info.icon }}
+            {{ info.icon }}
          </span>
          <span>
            {{ info.label }}
          </span>
        </button>
+        </Link>
      </div>
-     </Link>
   </div>
 
 </template>
@@ -34,8 +34,10 @@ const useCollectionStore = UseCollectionStore()
 const input = Input()
 
 const info = computed(() =>
-  input.formList[useCollectionStore.collections[props.collectionKey]['urlCreation']]['info']
+  useCollectionStore.collections[props.collectionKey]['urlDirectionInfo']
 );
+
+console.log(useCollectionStore.collections[props.collectionKey])
 
 const color = computed(() => info.value.color);
 const bg = computed(() => info.value.bg);

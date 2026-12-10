@@ -171,14 +171,16 @@ class Crud
         $this->collections[$this->collectionUrlTemoin]['className'] = $url;
         $this->collections[$this->collectionUrlTemoin]['urlCreation'] = ''; 
         $this->collections[$this->collectionUrlTemoin]['urlDirection'] = '';
+        $this->collections[$this->collectionUrlTemoin]['urlDirectionInfo'] = [];
         $this->bulkTabs[$this->collectionUrlTemoin] = [];
         $this->permissions[$url] = $options['permissions'] ;
         unset($this->collections[$this->collectionUrlTemoin]['permissions']);
         return $this;
     } 
 
-    public function urlDirection(string $urlDirection): self {
-        $this->collections[$this->collectionUrlTemoin]['urlDirection'] = $urlDirection;
+    public function urlDirection(array $urlDirection): self {
+        $this->collections[$this->collectionUrlTemoin]['urlDirection'] = $urlDirection['url'];
+        $this->collections[$this->collectionUrlTemoin]['urlDirectionInfo'] = $urlDirection;
         return $this;
     }
 
