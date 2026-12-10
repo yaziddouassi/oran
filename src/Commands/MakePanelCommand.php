@@ -487,7 +487,7 @@ VUE;
        <div class="min-h-[100vh] w-full overflow-x-auto  bg-white">
            <Navbar/>
 
-            <div class="grid max-[600px]:grid-cols-1
+            <div class="grid max-[600px]:grid-cols-1 bg-white
           max-[1000px]:grid-cols-2 grid-cols-3 p-[10px] pb-[10px] gap-[10px]">
 
           <Widget :Myprops=page.props.widget1  :NameWidget="'widget1'" />
