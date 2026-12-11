@@ -180,6 +180,7 @@ class DashboardController extends Controller
     public function index(Request $request)
     {
         return Inertia::render('OranPages/__Panel__/Dashboard/Dashboard', [
+            'panel'  => $this->panel ,
             'chart1' => ['datas' => [mt_rand(1, 12), mt_rand(1, 12), mt_rand(1, 12)],
                          'labels' => ['Jan', 'Fev', 'Mars']],
             'chart2' => ['datas' => [mt_rand(1, 12), mt_rand(1, 12), mt_rand(1, 12)],
