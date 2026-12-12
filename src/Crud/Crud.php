@@ -357,7 +357,7 @@ class Crud
             return;
         }
 
-        $dossier = $field['options']['storage_folder'];
+        $dossier = $field['options']['folder'];
         $dossierStorage = 'uploads/' . $dossier;
         $file = $request->file($key);
         $uniqueName = Str::uuid() . '.' . $file->getClientOriginalName();
@@ -368,7 +368,7 @@ class Crud
     private function processMultipleFileField(string $key, $value, array $field, Request $request): void
     {
         $tab1 = json_decode($request->input($key . '_newtab'), true) ?? [];
-        $dossier = $field['options']['storage_folder'];
+        $dossier = $field['options']['folder'];
         $dossierStorage = 'uploads/' . $dossier;
 
         if ($value) {
@@ -554,6 +554,7 @@ class Crud
         'filters' =>$this->filters,
         'sideActions' =>$this->sideActions,
         'modalForms' => $this->modalForms ,
+        'urlStorage' => config('oran.storage_url'),
       ];
      
     }

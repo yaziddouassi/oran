@@ -12,25 +12,27 @@ Route::middleware('web')->group(function () {
    
  Route::post('/oran17485RRY4R4RD9448RK48K4RFRFIRU/valideur/framework', function (Request $request) {
 
+    
+
     if ($request->has('oranFormKey4R4RD9448RK48K4RFRFIRUddjeddnszusnideddjskeje')) {
        $key = $request->oranFormKey4R4RD9448RK48K4RFRFIRUddjeddnszusnideddjskeje;
        $formKey = decrypt($key);
        $sessionOran = Session::get('oranListPermissions');
-       
+
+        
        if (array_key_exists($formKey, $sessionOran)) {
             $temoin = 0 ;
             $userPermissions = auth()->user()->getAllPermissions()->pluck('name')->all();
-
-              if (!empty($sessionOran[$formKey])) {
-                   $temoin = 1 ; 
-               }
 
                 if (!empty(array_intersect($sessionOran[$formKey], $userPermissions))) {
                      $temoin = 1 ;
               }
 
-              if($temoin == 1) {
+                if (empty($sessionOran[$formKey])) {
+                   $temoin = 0 ; 
+               }
 
+              if($temoin == 0) {
                  $parts = explode('-fonction-', $formKey);
                  $classe  = $parts[0];          
                  $fonction = $parts[1];     
