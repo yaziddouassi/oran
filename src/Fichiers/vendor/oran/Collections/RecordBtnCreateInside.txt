@@ -4,9 +4,9 @@
       <Link :href="url">
       <button
         class="recordBtnCreate p-2 h-[40px] flex items-center justify-center gap-1">
-         <span class="material-icons text-[20px] leading-none">
-            {{ info.icon }}
-         </span>
+         
+
+         <Icon :icon="info.icon" height="24px" width="24px" />
          <span>
            {{ info.label }}
          </span>
@@ -23,6 +23,7 @@ import { Input } from '../stores/input';
 import { computed } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { ref } from 'vue';
+import { Icon } from '@iconify/vue';
 
 const props = defineProps({
   collectionKey: {

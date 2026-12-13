@@ -3,9 +3,7 @@
                        <button  class=" p-2 h-[40px] 
                               flex items-center justify-center" 
                        @click="handleClick()">
-                          <span class="material-icons text-[20px] leading-none">
-                            {{ useCollectionStore.sideActions[props.collectionKey][props.index]['icon'] }}
-                         </span>
+                         <Icon :icon="useCollectionStore.sideActions[props.collectionKey][props.index]['icon']" height="24px" width="24px" />
                          <span>
                             {{ useCollectionStore.sideActions[props.collectionKey][props.index]['label'] }}   
                          </span>
@@ -19,6 +17,7 @@ import 'notyf/notyf.min.css';
 import { useForm } from '@inertiajs/vue3'
 import { UseCollectionStore } from '../stores/useCollectionStore';
 import { computed } from "vue";
+import { Icon } from '@iconify/vue';
 
 const props = defineProps({
   collectionKey : {

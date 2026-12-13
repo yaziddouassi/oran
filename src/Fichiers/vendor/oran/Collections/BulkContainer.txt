@@ -1,12 +1,10 @@
 <template>
       <div class="p-[3px] rounded-[4px]  pl-[3px] mb-[5px]  text-[14px] flex bulkContainer"  
                       @click="handleClick(props.index)">
-                      <div class="cursor-pointer">
-                      <span class="material-icons">
-                      {{ props.value['icon'] }}
-                      </span>
+                      <div class="cursor-pointer pt-[4px]">
+                     <Icon :icon="props.value['icon']" height="18px" width="18px" /> 
                       </div>
-                      <div class="pt-[3px] cursor-pointer hover:underline">
+                      <div class="pt-[3px] pl-[10px] cursor-pointer hover:underline">
                       <span>
                         {{ props.value['label'] }}
                       </span>
@@ -20,6 +18,7 @@ import { Notyf } from 'notyf';
 import 'notyf/notyf.min.css';
 import { useForm } from '@inertiajs/vue3'
 import { UseCollectionStore } from '../stores/useCollectionStore';
+import { Icon } from '@iconify/vue';
 
 const props = defineProps({
     collectionKey: {

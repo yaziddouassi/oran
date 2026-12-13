@@ -8,9 +8,8 @@
         ]"
     >
         <div class="">
-            <span class="material-icons">
-                {{ props.icon }}
-            </span>
+            <Icon :icon="props.icon"
+            width="24px" height="24px" />
         </div>
         <div class="pl-[10px] ">
             {{ props.label }}
@@ -23,6 +22,7 @@
 import { computed } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import { Input } from '../stores/input';
+import { Icon } from '@iconify/vue'
 
 const props = defineProps({
     href: {

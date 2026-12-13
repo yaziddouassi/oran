@@ -2,9 +2,8 @@
    <Link :href="url"> 
                <button  class="text-white bg-[blue] rounded-[4px] p-2 h-[40px] 
                               flex items-center justify-center" >
-                         <span class="material-icons text-[20px] leading-none">
-                           edit
-                         </span>
+
+                         <Icon icon="lucide:edit" height="24px" width="24px" />
                </button>
    </Link> 
 </template>
@@ -14,6 +13,7 @@ import { UseCollectionStore } from '../stores/useCollectionStore';
 import { Input } from '../stores/input';
 import { Link } from '@inertiajs/vue3';
 import { ref } from 'vue';
+import { Icon } from '@iconify/vue';
 
 const props = defineProps({
   collectionKey: {

@@ -3,9 +3,9 @@
                        <button  class=" p-2 h-[40px] 
                               flex items-center justify-center" 
                        @click="handleClick()">
-                          <span class="material-icons text-[20px] leading-none">
-                            {{ useCollectionStore.modalForms[props.collectionKey][props.index]['icon'] }}
-                         </span>
+    
+                         <Icon :icon="useCollectionStore.modalForms[props.collectionKey][props.index]['icon']" height="24px" width="24px" />
+
                          <span>
                             {{ useCollectionStore.modalForms[props.collectionKey][props.index]['label'] }}   
                          </span>
@@ -17,6 +17,7 @@
 import { UseCollectionStore } from '../stores/useCollectionStore';
 import { computed } from "vue";
 import { Input } from '../stores/input';
+import { Icon } from '@iconify/vue';
 
 const props = defineProps({
   collectionKey : {
