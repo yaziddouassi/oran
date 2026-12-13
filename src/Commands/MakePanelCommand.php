@@ -187,12 +187,12 @@ class DashboardController extends Controller
                          'labels' => ['Avril', 'Mai', 'Juin']],
             'chart3' => ['datas' => [mt_rand(1, 12), mt_rand(1, 12), mt_rand(1, 12)],
                          'labels' => ['Juillet', 'Aout', 'Septembre']],
-            'widget1' => ['value' => mt_rand(1, 50), 'title' => 'Sales of month',      'icon' => 'trending_up'],
-            'widget2' => ['value' => mt_rand(1, 50), 'title' => 'Number of Visiteurs', 'icon' => 'trending_up'],
-            'widget3' => ['value' => mt_rand(1, 50), 'title' => 'Bests Products',      'icon' => 'trending_up'],
-            'widget4' => ['value' => mt_rand(1, 50), 'title' => 'Sales of month',      'icon' => 'trending_up'],
-            'widget5' => ['value' => mt_rand(1, 50), 'title' => 'Number of Visiteurs', 'icon' => 'trending_up'],
-            'widget6' => ['value' => mt_rand(1, 50), 'title' => 'Bests Products',      'icon' => 'trending_up'],
+            'widget1' => ['value' => mt_rand(1, 50), 'title' => 'Sales of month',      'icon' => 'lucide:trending-up', 'color' => 'red'],
+            'widget2' => ['value' => mt_rand(1, 50), 'title' => 'Number of Visiteurs', 'icon' => 'lucide:trending-up', 'color' => 'red'],
+            'widget3' => ['value' => mt_rand(1, 50), 'title' => 'Bests Products',      'icon' => 'lucide:trending-up', 'color' => 'red'],
+            'widget4' => ['value' => mt_rand(1, 50), 'title' => 'Sales of month',      'icon' => 'lucide:trending-up', 'color' => 'red'],
+            'widget5' => ['value' => mt_rand(1, 50), 'title' => 'Number of Visiteurs', 'icon' => 'lucide:trending-up', 'color' => 'red'],
+            'widget6' => ['value' => mt_rand(1, 50), 'title' => 'Bests Products',      'icon' => 'lucide:trending-up', 'color' => 'red'],
         ]);
     }
 }
