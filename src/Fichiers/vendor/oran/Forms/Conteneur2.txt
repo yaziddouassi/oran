@@ -154,6 +154,11 @@ function nextValidate() {
   input.formList[props.formKey]['info']['isAnimated'] = 'off'
 }
 
+function cleanQuillContent(html) {
+  if (typeof html !== 'string') return html;
+  return html.replace(/<p>\s*<\/p>/g, '').replace(/<p><br><\/p>/g, '').trim();
+}
+
 function insert(action) {
 
  if (doubleClick.value !== true) {

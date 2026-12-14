@@ -137,11 +137,6 @@ function checkNullable() {
 
 function insert(action) {
 
-if (doubleClick.value !== true) {
-     return;
-  }
-  doubleClick.value = false  
-
 const temoin = checkNullable();
 
 if (temoin > 0) {
@@ -149,6 +144,12 @@ if (temoin > 0) {
   notyf.error(`${temoin} fields(s) multiple required are missing(s).`);
   return;
 }
+
+if (doubleClick.value !== true) {
+     return;
+  }
+  doubleClick.value = false  
+
 
 const formData = new FormData();
 

@@ -158,6 +158,11 @@ function nextValidate() {
   input.formList[props.formKey]['info']['isAnimated'] = 'off'
 }
 
+function cleanQuillContent(html) {
+  if (typeof html !== 'string') return html;
+  return html.replace(/<p>\s*<\/p>/g, '').replace(/<p><br><\/p>/g, '').trim();
+}
+
 function checkNullable() {
   let temoin = 0;
 
@@ -235,18 +240,18 @@ initField()
 
 function insert(action) {
 
-  if (doubleClick.value !== true) {
-     return;
-  }
-  doubleClick.value = false
-
-  const temoin = checkNullable();
+const temoin = checkNullable();
 
 if (temoin > 0) {
   const notyf = new Notyf({ position: { x: 'right', y: 'top' } });
   notyf.error(`${temoin} fields(s) multiple required are missing(s).`);
   return;
 }
+
+  if (doubleClick.value !== true) {
+     return;
+  }
+  doubleClick.value = false
 
 const formData = new FormData();
 

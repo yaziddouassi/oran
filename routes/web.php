@@ -96,13 +96,16 @@ if ($request->has('formKey')) {
         $temoin = 0;
         $userPermissions = auth()->user()->getAllPermissions()->pluck('name')->all();
 
-        if (empty($sessionOran[$formKey])) {
-            $temoin = 1;
-        }
+        
 
         if (!empty(array_intersect($sessionOran[$formKey], $userPermissions))) {
-            $temoin = 1;
+            $temoin = 1 ;
         }
+
+        if (empty($sessionOran[$formKey])) {
+            $temoin = 0 ; 
+          }
+
 
         if ($temoin == 0) {
             return response()->json([

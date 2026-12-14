@@ -128,6 +128,11 @@ const xlCols = computed(() =>
  input.formList?.[props.formKey]?.info?.grid?.xl || 1
 );
 
+function cleanQuillContent(html) {
+  if (typeof html !== 'string') return html;
+  return html.replace(/<p>\s*<\/p>/g, '').replace(/<p><br><\/p>/g, '').trim();
+}
+
 
 function initField() {
   
@@ -207,12 +212,7 @@ function checkNullable() {
 
 function insert(action) {
 
- if (doubleClick.value !== true) {
-     return;
-  }
-  doubleClick.value = false
-
-  const temoin = checkNullable();
+ const temoin = checkNullable();
 
 if (temoin > 0) {
   const notyf = new Notyf({ position: { x: 'right', y: 'top' } });
@@ -220,6 +220,11 @@ if (temoin > 0) {
   return;
 }
 
+ if (doubleClick.value !== true) {
+     return;
+  }
+  doubleClick.value = false
+  
 const formData = new FormData();
 
 formData.append('oranFormKey4R4RD9448RK48K4RFRFIRUddjeddnszusnideddjskeje' ,props.formKey);
