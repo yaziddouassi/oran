@@ -92,8 +92,10 @@ import MultiSelectCollection from '../Inputs/MultiSelectCollection.vue';
 import { Notyf } from 'notyf';
 import 'notyf/notyf.min.css';
 import { computed } from "vue";
+import { ref } from 'vue';
 
 const input = Input()
+const doubleClick = ref(true)
 
 const smCols = computed(() =>
  input.formList?.[input.urlCustomValidation]?.info?.grid?.sm || 1
@@ -109,10 +111,45 @@ const xlCols = computed(() =>
 );
 
 
+function cleanQuillContent(html) {
+  if (typeof html !== 'string') return html;
+  return html.replace(/<p>\s*<\/p>/g, '').replace(/<p><br><\/p>/g, '').trim();
+}
 
+function checkNullable() {
+  let temoin = 0;
+
+  Object.keys(input.formList[input.urlCustomValidation]['fields']).forEach((champ) => {
+
+   if (input.formList[input.urlCustomValidation]['fields'][champ]['type'] === 'MultipleFile') {
+        if (input.formList[input.urlCustomValidation]['fields'][champ]['options']['existingFiles'].length  === 0 && 
+          input.formList[input.urlCustomValidation]['fields'][champ]['options']['tempUrlTabs'].length === 0 &&
+        input.formList[input.urlCustomValidation]['fields'][champ]['options']['nullable'] === 'yes' ) {
+         temoin++;
+           }
+    }
+ 
+  });
+
+  return temoin;
+}
 
 
 function insert(action) {
+
+if (doubleClick.value !== true) {
+     return;
+  }
+  doubleClick.value = false  
+
+const temoin = checkNullable();
+
+if (temoin > 0) {
+  const notyf = new Notyf({ position: { x: 'right', y: 'top' } });
+  notyf.error(`${temoin} fields(s) multiple required are missing(s).`);
+  return;
+}
+
 const formData = new FormData();
 
 formData.append('oranFormKey4R4RD9448RK48K4RFRFIRUddjeddnszusnideddjskeje' ,input.urlCustomValidation);
@@ -196,9 +233,12 @@ router.post('/oran17485RRY4R4RD9448RK48K4RFRFIRU/valideur/framework', formData, 
           }
       } 
 
-
-
     },
+
+     onFinish: () => {
+      doubleClick.value = true
+    },
+
   });
 
 

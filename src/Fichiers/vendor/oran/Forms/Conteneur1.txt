@@ -49,9 +49,6 @@
        <MultipleFile v-if="field.type === 'MultipleFile'" 
        :FormKey="formKey" :cle="key" />
 
-      <MultipleFile v-if="field.type === 'MultipleFile'" 
-       :FormKey="formKey" :cle="key" />
-
        <InputSelectCollection v-if="field.type === 'SelectCollection'" 
        :FormKey="formKey" :cle="key" />
 
@@ -102,6 +99,7 @@ import MultiSelectCollection from '../Inputs/MultiSelectCollection.vue';
 import { Notyf } from 'notyf';
 import 'notyf/notyf.min.css';
 import { computed } from "vue";
+import { ref } from 'vue';
 
 const props = defineProps({
   formKey : {
@@ -112,6 +110,8 @@ const props = defineProps({
 })
 
 const input = Input()
+const doubleClick = ref(true)
+
 
 const smCols = computed(() =>
  input.formList?.[props.formKey]?.info?.grid?.sm || 1
@@ -126,7 +126,20 @@ const xlCols = computed(() =>
  input.formList?.[props.formKey]?.info?.grid?.xl || 1
 );
 
+
+function cleanQuillContent(html) {
+  if (typeof html !== 'string') return html;
+  return html.replace(/<p>\s*<\/p>/g, '').replace(/<p><br><\/p>/g, '').trim();
+}
+
 function insert(action) {
+
+if (doubleClick.value !== true) {
+     return;
+  }
+
+doubleClick.value = false
+
 const formData = new FormData();
 
 formData.append('oranFormKey4R4RD9448RK48K4RFRFIRUddjeddnszusnideddjskeje' ,props.formKey);
@@ -213,6 +226,12 @@ router.post('/oran17485RRY4R4RD9448RK48K4RFRFIRU/valideur/framework', formData, 
 
 
     },
+
+      onFinish: () => {
+      doubleClick.value = true
+    },
+
+
   });
 
 

@@ -118,6 +118,7 @@ import { Notyf } from 'notyf';
 import 'notyf/notyf.min.css';
 import WizardStep from './WizardStep.vue';
 import { computed } from "vue";
+import { ref } from 'vue';
 
 const props = defineProps({
   formKey : {
@@ -128,6 +129,7 @@ const props = defineProps({
 })
 
 const input = Input()
+const doubleClick = ref(true)
 
 const smCols = computed(() =>
  input.formList?.[props.formKey]?.info?.grid?.sm || 1
@@ -153,6 +155,13 @@ function nextValidate() {
 }
 
 function insert(action) {
+
+ if (doubleClick.value !== true) {
+     return;
+  }
+
+doubleClick.value = false
+
 const formData = new FormData();
 
   input.formList[props.formKey]['info']['isAnimated'] = 'on'
@@ -250,9 +259,12 @@ router.post('/oran17485RRY4R4RD9448RK48K4RFRFIRU/valideur/framework', formData, 
         nextValidate();
       }
 
-
-
     },
+
+    onFinish: () => {
+      doubleClick.value = true
+    },
+
   });
 
 

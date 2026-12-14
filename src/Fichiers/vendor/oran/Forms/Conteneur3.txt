@@ -99,6 +99,7 @@ import MultiSelectCollection from '../Inputs/MultiSelectCollection.vue';
 import { Notyf } from 'notyf';
 import 'notyf/notyf.min.css';
 import { computed } from "vue";
+import { ref } from 'vue';
 
 const props = defineProps({
   formKey : {
@@ -112,6 +113,7 @@ const props = defineProps({
 })
 
 const input = Input()
+const doubleClick = ref(true)
 
 const smCols = computed(() =>
  input.formList?.[props.formKey]?.info?.grid?.sm || 1
@@ -182,8 +184,42 @@ else if(input.formList[props.formKey]['fields'][key]['type']  === 'MultipleFile'
 
 initField()
 
+function checkNullable() {
+  let temoin = 0;
+
+  Object.keys(input.formList[props.formKey]['fields']).forEach((champ) => {
+
+   if (input.formList[props.formKey]['fields'][champ]['type'] === 'MultipleFile') {
+        if (input.formList[props.formKey]['fields'][champ]['options']['existingFiles'].length  === 0 && 
+          input.formList[props.formKey]['fields'][champ]['options']['tempUrlTabs'].length === 0 &&
+        input.formList[props.formKey]['fields'][champ]['options']['nullable'] === 'yes' ) {
+         temoin++;
+           }
+    }
+ 
+  });
+
+  return temoin;
+}
+
+
+
 
 function insert(action) {
+
+ if (doubleClick.value !== true) {
+     return;
+  }
+  doubleClick.value = false
+
+  const temoin = checkNullable();
+
+if (temoin > 0) {
+  const notyf = new Notyf({ position: { x: 'right', y: 'top' } });
+  notyf.error(`${temoin} fields(s) multiple required are missing(s).`);
+  return;
+}
+
 const formData = new FormData();
 
 formData.append('oranFormKey4R4RD9448RK48K4RFRFIRUddjeddnszusnideddjskeje' ,props.formKey);
@@ -269,10 +305,12 @@ router.post('/oran17485RRY4R4RD9448RK48K4RFRFIRU/valideur/framework', formData, 
           notyf.success(input.formList[props.formKey]['info']['createMessage']);
           initField()
       }
-
-
-
     },
+
+    onFinish: () => {
+      doubleClick.value = true
+    },
+
   });
 
 

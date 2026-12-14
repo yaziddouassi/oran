@@ -118,6 +118,7 @@ import { Notyf } from 'notyf';
 import 'notyf/notyf.min.css';
 import WizardStep from './WizardStep.vue';
 import { computed } from "vue";
+import { ref } from 'vue';
 
 const props = defineProps({
   formKey : {
@@ -132,6 +133,7 @@ const props = defineProps({
 
 const input = Input()
 const page = usePage()
+const doubleClick = ref(true)
 
 const smCols = computed(() =>
  input.formList?.[props.formKey]?.info?.grid?.sm || 1
@@ -154,6 +156,25 @@ function reculer() {
 function nextValidate() {
   input.formList[props.formKey]['info']['wizardCurrent'] += 1 
   input.formList[props.formKey]['info']['isAnimated'] = 'off'
+}
+
+function checkNullable() {
+  let temoin = 0;
+
+  Object.keys(input.formList[props.formKey]['fields']).forEach((champ) => {
+
+   if (input.formList[props.formKey]['fields'][champ]['type'] === 'MultipleFile') {
+        if (input.formList[props.formKey]['fields'][champ]['options']['existingFiles'].length  === 0 && 
+          input.formList[props.formKey]['fields'][champ]['options']['tempUrlTabs'].length === 0 &&
+        input.formList[props.formKey]['fields'][champ]['options']['nullable'] === 'yes' && 
+      input.formList[props.formKey]['fields']['info']['wizardCurrent'].includes(champ)) {
+         temoin++;
+           }
+    }
+ 
+  });
+
+  return temoin;
 }
 
 function initField() {
@@ -213,6 +234,20 @@ initField()
 
 
 function insert(action) {
+
+  if (doubleClick.value !== true) {
+     return;
+  }
+  doubleClick.value = false
+
+  const temoin = checkNullable();
+
+if (temoin > 0) {
+  const notyf = new Notyf({ position: { x: 'right', y: 'top' } });
+  notyf.error(`${temoin} fields(s) multiple required are missing(s).`);
+  return;
+}
+
 const formData = new FormData();
 
   input.formList[props.formKey]['info']['isAnimated'] = 'on'
@@ -316,9 +351,12 @@ router.post('/oran17485RRY4R4RD9448RK48K4RFRFIRU/valideur/framework', formData, 
         nextValidate();
       }
 
-
-
     },
+
+      onFinish: () => {
+      doubleClick.value = true
+    },
+
   });
 
 
