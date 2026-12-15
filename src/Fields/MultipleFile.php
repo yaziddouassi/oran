@@ -20,7 +20,7 @@ class MultipleFile
     {
         $instance = new self();
         $instance->field = $field;
-        $instance->folder = config('annabadmin.storage_folder');
+        $instance->folder = config('oran.storage_folder');
         $instance->label = ucfirst($field);
         return $instance;
     }
