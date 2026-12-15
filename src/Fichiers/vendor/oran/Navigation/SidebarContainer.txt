@@ -6,9 +6,8 @@
 
           <div class="flex mt-[5px]">
                   <div>
-                      <span class="material-icons text-[30px] cursor-pointer">
-                          account_circle
-                       </span>
+                      <Icon icon="mdi:account-circle"
+                       width="24" height="24" />
                   </div>
                   <div class="pl-[10px]">
                     {{ page.props.auth.user.name }}
@@ -20,9 +19,8 @@
                     mt-[10px]"
                     @click="logout">
                   <div>
-                      <span class="material-icons text-[30px] cursor-pointer">
-                          toggle_off
-                       </span>
+                       <Icon icon="mdi:toggle-switch"
+                      width="24" height="24" />
                   </div>
                   <div class="pl-[10px]">
                     Logout
@@ -36,6 +34,7 @@
 <script setup>
 import { router } from '@inertiajs/vue3'
 import { usePage } from '@inertiajs/vue3';
+import { Icon } from '@iconify/vue'
 
 const page = usePage()
 
