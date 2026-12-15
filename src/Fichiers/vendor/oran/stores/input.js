@@ -51,25 +51,25 @@ else if(this.formList[this.urlCustomValidation]['fields'][key]['type']  == 'File
 this.formList[this.urlCustomValidation]['fields'][key]['options']['urlRecord'] = value
 }
 
-else if(this.form[this.urlCustomValidation]['fields'][key]['type']  === 'CheckboxList'  || 
-   this.form[this.urlCustomValidation]['fields'][key]['type']  === 'Repeater' ||
-  this.form[this.urlCustomValidation]['fields'][key]['type']  === 'MultiSelectCollection') {
+else if(this.formList[this.urlCustomValidation]['fields'][key]['type']  === 'CheckboxList'  || 
+   this.formList[this.urlCustomValidation]['fields'][key]['type']  === 'Repeater' ||
+  this.formList[this.urlCustomValidation]['fields'][key]['type']  === 'MultiSelectCollection') {
 
   const data = new Proxy(
   JSON.parse(value),
   {}
 );
-  this.form[this.urlCustomValidation]['fields'][key]['value'] = data
+  this.formList[this.urlCustomValidation]['fields'][key]['value'] = data
 }
 
-else if(this.form[this.urlCustomValidation]['fields'][key]['type']  === 'MultipleFile') {
+else if(this.formList[this.urlCustomValidation]['fields'][key]['type']  === 'MultipleFile') {
 
  const data = new Proxy(
  JSON.parse(value) ,
   {}
 );
 
- this.form[this.urlCustomValidation]['fields'][key]['options']['existingFiles'] = data
+ this.formList[this.urlCustomValidation]['fields'][key]['options']['existingFiles'] = data
 
 }
 

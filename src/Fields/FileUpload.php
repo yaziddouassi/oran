@@ -4,7 +4,7 @@ namespace Oran\Admin\Fields;
 class FileUpload
 {
     protected string $field;
-    protected string $type = 'file';
+    protected string $type = 'File';
     protected string $typeBis = 'file';
     protected $defaultValue = '';
     protected $label = '';
