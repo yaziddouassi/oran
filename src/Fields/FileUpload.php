@@ -74,7 +74,7 @@ class FileUpload
     {
 
         $generator->formList[$generator->customActionUrlTemoin]['fields'][$this->field]['field'] = $this->field;
-        $generator->formList[$generator->customActionUrlTemoin]['fields'][$this->field]['type'] = 'file';
+        $generator->formList[$generator->customActionUrlTemoin]['fields'][$this->field]['type'] = 'File';
         $generator->formList[$generator->customActionUrlTemoin]['fields'][$this->field]['typeBis'] = $this->typeBis;
         $generator->formList[$generator->customActionUrlTemoin]['fields'][$this->field]['value'] = $this->defaultValue;
         $generator->formList[$generator->customActionUrlTemoin]['fields'][$this->field]['options']['label'] = $this->label;
