@@ -24,7 +24,7 @@ Route::middleware('web')->group(function () {
             $temoin = 0 ;
             $userPermissions = auth()->user()->getAllPermissions()->pluck('name')->all();
 
-                if (!empty(array_intersect($sessionOran[$formKey], $userPermissions))) {
+                if (empty(array_intersect($sessionOran[$formKey], $userPermissions))) {
                      $temoin = 1 ;
               }
 
@@ -98,7 +98,7 @@ if ($request->has('formKey')) {
 
         
 
-        if (!empty(array_intersect($sessionOran[$formKey], $userPermissions))) {
+        if (empty(array_intersect($sessionOran[$formKey], $userPermissions))) {
             $temoin = 1 ;
         }
 
@@ -107,7 +107,7 @@ if ($request->has('formKey')) {
           }
 
 
-        if ($temoin == 0) {
+        if ($temoin == 1) {
             return response()->json([
                 'contents' => [],
                 'labels'   => [],
