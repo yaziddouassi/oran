@@ -62,6 +62,9 @@
               </template>  
           </div>
 
+         <div>
+          <LoadAction  :formKey="props.formKey"/>
+        </div>  
 
         <div class="mt-[10px] flex flex-wrap gap-[5px]">
              <div v-if="(input.formList[formKey]['info']['wizardCurrent'] != input.formList[formKey]['info']['wizard'].wizardCount)">
@@ -119,6 +122,7 @@ import 'notyf/notyf.min.css';
 import WizardStep from './WizardStep.vue';
 import { computed } from "vue";
 import { ref } from 'vue';
+import LoadAction from '../LoadAction.vue';
 
 const props = defineProps({
   formKey : {
@@ -134,6 +138,7 @@ const props = defineProps({
 const input = Input()
 const page = usePage()
 const doubleClick = ref(true)
+input.formList[props.formKey]['info']['isAnimated'] = 'off'
 
 const smCols = computed(() =>
  input.formList?.[props.formKey]?.info?.grid?.sm || 1
@@ -360,6 +365,11 @@ router.post('/oran17485RRY4R4RD9448RK48K4RFRFIRU/valideur/framework', formData, 
 
       onFinish: () => {
       doubleClick.value = true
+      input.formList[props.formKey]['info']['isAnimated'] = 'off'
+    },
+
+    onStart: () => {
+      input.formList[props.formKey]['info']['isAnimated'] = 'on'
     },
 
   });

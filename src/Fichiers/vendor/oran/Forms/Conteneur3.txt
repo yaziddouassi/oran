@@ -59,6 +59,10 @@
         </template>
         </div>
 
+         <div>
+          <LoadAction  :formKey="props.formKey"/>
+        </div>
+
         <div class="pt-[10px] pt-[0px]">
                  <button class="bg-[blue] min-w-[100px] text-white p-[9px] rounded-[2px]" 
                     type="submit">
@@ -100,6 +104,7 @@ import { Notyf } from 'notyf';
 import 'notyf/notyf.min.css';
 import { computed } from "vue";
 import { ref } from 'vue';
+import LoadAction from '../LoadAction.vue';
 
 const props = defineProps({
   formKey : {
@@ -114,6 +119,7 @@ const props = defineProps({
 
 const input = Input()
 const doubleClick = ref(true)
+input.formList[props.formKey]['info']['isAnimated'] = 'off'
 
 const smCols = computed(() =>
  input.formList?.[props.formKey]?.info?.grid?.sm || 1
@@ -314,6 +320,11 @@ router.post('/oran17485RRY4R4RD9448RK48K4RFRFIRU/valideur/framework', formData, 
 
     onFinish: () => {
       doubleClick.value = true
+      input.formList[props.formKey]['info']['isAnimated'] = 'off'
+    },
+
+    onStart: () => {
+      input.formList[props.formKey]['info']['isAnimated'] = 'on'
     },
 
   });

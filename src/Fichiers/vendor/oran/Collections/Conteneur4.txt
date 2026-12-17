@@ -61,6 +61,10 @@
               </template>  
           </div>
 
+        <div>
+          <LoadAction  :formKey="input.urlCustomValidation"/>
+        </div>  
+
 
         <div class="mt-[10px] flex flex-wrap gap-[5px]">
              <div v-if="(input.formList[input.urlCustomValidation]['info']['wizardCurrent'] != input.formList[input.urlCustomValidation]['info']['wizard'].wizardCount)">
@@ -80,6 +84,13 @@
              {{input.formList[input.urlCustomValidation]['info']['updateLabel']  }}
             </button>
             </div>
+            <div>
+             <button type="button" class="border-[1px] border-black
+                             text-black p-[9px] rounded-[2px]" 
+                     @click="input.customActionModal=false" >
+                     Close
+              </button>
+           </div> 
           </div>
           </form>
 
@@ -109,10 +120,12 @@ import { Notyf } from 'notyf';
 import 'notyf/notyf.min.css';
 import { computed } from "vue";
 import { ref } from 'vue';
+import LoadAction from '../LoadAction.vue';
 
 const input = Input()
 const page = usePage()
 const doubleClick = ref(true)
+input.formList[input.urlCustomValidation]['info']['isAnimated'] = 'off'
 
 const smCols = computed(() =>
  input.formList?.[input.urlCustomValidation]?.info?.grid?.sm || 1
@@ -282,7 +295,13 @@ router.post('/oran17485RRY4R4RD9448RK48K4RFRFIRU/valideur/framework', formData, 
 
     onFinish: () => {
       doubleClick.value = true
+      input.formList[input.urlCustomValidation]['info']['isAnimated'] = 'off'
     },
+
+     onStart: () => {
+      input.formList[input.urlCustomValidation]['info']['isAnimated'] = 'on'
+    },
+
 
   });
 
