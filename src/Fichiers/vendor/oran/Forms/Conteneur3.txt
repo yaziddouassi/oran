@@ -195,24 +195,35 @@ else if(input.formList[props.formKey]['fields'][key]['type']  === 'MultipleFile'
 
 initField()
 
+
 function checkNullable() {
   let temoin = 0;
+  const fields = input.formList[props.formKey]['fields'];
 
-  Object.keys(input.formList[props.formKey]['fields']).forEach((champ) => {
+  Object.keys(fields).forEach((champ) => {
+    const field = fields[champ];
+    const options = field['options'];
 
-   if (input.formList[props.formKey]['fields'][champ]['type'] === 'MultipleFile') {
-        if (input.formList[props.formKey]['fields'][champ]['options']['existingFiles'].length  === 0 && 
-          input.formList[props.formKey]['fields'][champ]['options']['tempUrlTabs'].length === 0 &&
-        input.formList[props.formKey]['fields'][champ]['options']['nullable'] === 'yes' ) {
-         temoin++;
-           }
+    if (options['nullable'] !== 'yes' || options['readOnly'] === 'yes') return;
+
+    if (field['type'] === 'MultipleFile') {
+      if (options['existingFiles'].length === 0 && options['tempUrlTabs'].length === 0) {
+        temoin++;
+      }
     }
- 
+
+    if (field['type'] === 'File') {
+      const hasExisting = !!options['urlRecord'];
+      const hasNew = !!field['value']?.name;
+
+      if (!hasExisting && !hasNew) {
+        temoin++;
+      }
+    }
   });
 
-  return temoin;
+  return temoin; // adaptez selon ce que fait la suite de votre fonction
 }
-
 
 
 

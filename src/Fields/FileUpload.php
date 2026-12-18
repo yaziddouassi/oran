@@ -10,6 +10,7 @@ class FileUpload
     protected $label = '';
     protected $noDatabase = 'no';
     protected $readOnly = 'no';
+    protected $nullable = 'no';
     protected string $folder;
     protected $colSpan = ['sm' =>  1 , 'md' => 1 , 'lg' => 1 , 'xl' => 1];
 
@@ -70,6 +71,13 @@ class FileUpload
         return $this;
     }
 
+    public function fieldAndRecordNotNull(): self
+    {
+        $this->nullable = 'yes';
+        return $this;
+    }
+
+
    public function registerToCustomAction($generator): void
     {
 
@@ -80,6 +88,7 @@ class FileUpload
         $generator->formList[$generator->customActionUrlTemoin]['fields'][$this->field]['options']['label'] = $this->label;
         $generator->formList[$generator->customActionUrlTemoin]['fields'][$this->field]['options']['defaultValue'] = $this->defaultValue;
         $generator->formList[$generator->customActionUrlTemoin]['fields'][$this->field]['options']['noDatabase'] = $this->noDatabase;
+        $generator->formList[$generator->customActionUrlTemoin]['fields'][$this->field]['options']['nullable'] = $this->nullable;   
         $generator->formList[$generator->customActionUrlTemoin]['fields'][$this->field]['options']['tempUrl'] = '';
         $generator->formList[$generator->customActionUrlTemoin]['fields'][$this->field]['options']['urlRecord'] = '';
         $generator->formList[$generator->customActionUrlTemoin]['fields'][$this->field]['options']['readOnly'] = $this->readOnly;

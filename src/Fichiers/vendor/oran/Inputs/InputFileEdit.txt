@@ -1,21 +1,21 @@
 <template>
   <div class="w-full mb-5">
     <div>
-      <span class="font-bold"> {{  input.formList[props.FormKey]['fields'][props.cle]['options']['label']}}</span>
+      <span class="font-bold">{{ field.options.label }}</span>
     </div>
 
-    <div class="w-[100%] flex items-center justify-center"
-     v-if="input.formList[props.FormKey]['fields'][props.cle]['options']['readOnly'] =='no'">
-      <label class="w-[100%]">
+    <!-- Zone d'upload -->
+    <div v-if="field.options.readOnly == 'no'" class="w-full flex items-center justify-center">
+      <label class="w-full">
         <input type="file" ref="fileInputRef" @change="handleFileSelection" hidden />
-        <div 
-          class="flex w-[100%] min-h-[120px] px-4 py-6 border-2 border-dashed border-gray-400 rounded-lg text-gray-600 text-sm font-medium items-center justify-center cursor-pointer transition-all duration-200 hover:border-blue-400 hover:bg-blue-50"
+        <div
+          class="flex w-full min-h-[120px] px-4 py-6 border-2 border-dashed border-gray-400 rounded-lg text-gray-600 text-sm font-medium items-center justify-center cursor-pointer transition-all duration-200 hover:border-blue-400 hover:bg-blue-50"
           :class="{ 'border-blue-500 bg-blue-50': isDragging }"
           @dragover.prevent="handleDragOver"
-          @dragleave.prevent="handleDragLeave" 
+          @dragleave.prevent="handleDragLeave"
           @drop.prevent="handleDrop"
         >
-          <div class="text-center">
+          <div class="text-center pointer-events-none">
             <div class="mb-2">
               <svg class="w-8 h-8 mx-auto text-[blue]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
@@ -28,84 +28,78 @@
       </label>
     </div>
 
-    <!-- Boutons de contrôle -->
-    <div v-if="input.formList[props.FormKey]['fields'][props.cle]['value']?.name || input.formList[props.FormKey]['fields'][props.cle]['options']['urlRecord']" class="mt-3 flex justify-end gap-2">
-      <!-- Bouton pour supprimer le nouveau fichier sélectionné -->
+    <!-- Champ obligatoire -->
+    <div v-if="isRequiredError" class="text-[red] mt-2">
+      the field is required
+    </div>
+
+    <!-- Supprimer le nouveau fichier sélectionné -->
+    <div v-if="field.value?.name" class="mt-3 flex justify-end gap-2">
       <button
-        v-if="input.formList[props.FormKey]['fields'][props.cle]['value']?.name"
         type="button"
         @click="clearNewFile"
         class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded text-xs transition-colors"
       >
         Delete file
       </button>
-      
     </div>
 
-    <!-- Fichier existant (urlRecord) - affiché seulement quand aucun nouveau fichier n'est sélectionné -->
-    <div v-if="!input.formList[props.FormKey]['fields'][props.cle]['value']">
-      <!-- Display Selected File Name -->
-      <div v-if="!UnionExtensions.some(ext => input.formList[props.FormKey]['fields'][props.cle]['options']['urlRecord']?.toLowerCase().endsWith(ext))"
-          class="mt-2 text-gray-700 text-sm">
-        <span class="font-semibold">{{ input.formList[props.FormKey]['fields'][props.cle]['options']['urlRecord'] }}</span>
+    <!-- Fichier existant (affiché seulement si aucun nouveau fichier) -->
+    <div v-if="!field.value && field.options.urlRecord" class="relative mt-2">
+      <div v-if="!isKnownMedia(field.options.urlRecord)" class="text-gray-700 text-sm">
+        <a :href="existingUrl" target="_blank" class="font-semibold text-blue-500 underline">
+          {{ field.options.urlRecord }}
+        </a>
       </div>
 
-      <div v-if="audioExtensions.some(ext => input.formList[props.FormKey]['fields'][props.cle]['options']['urlRecord']?.toLowerCase().endsWith(ext))" 
-          class="flex justify-center mt-2">
-         <audio controls class="w-[250px]" :src="page.props.crud.urlStorage+input.formList[props.FormKey]['fields'][props.cle]['options']['urlRecord']" type="audio/mpeg">
+      <div v-if="isAudioFile(field.options.urlRecord)" class="flex justify-center mt-2">
+        <audio controls class="w-[250px]" :src="existingUrl">
           Your browser does not support the audio element.
-       </audio>
-     </div>
+        </audio>
+      </div>
 
-     <div v-if="imageExtensions.some(ext => input.formList[props.FormKey]['fields'][props.cle]['options']['urlRecord']?.toLowerCase().endsWith(ext))"
-           class="mt-3 flex justify-center">
-          <img :src="page.props.crud.urlStorage+input.formList[props.FormKey]['fields'][props.cle]['options']['urlRecord']" alt="Selected Image" class="w-32 h-32 object-cover rounded-lg shadow" />
-     </div>
+      <div v-if="isImageFile(field.options.urlRecord)" class="mt-3 flex justify-center">
+        <img :src="existingUrl" alt="Selected Image" class="w-32 h-32 object-cover rounded-lg shadow" />
+      </div>
 
-     <div v-if="videoExtensions.some(ext => input.formList[props.FormKey]['fields'][props.cle]['options']['urlRecord']?.toLowerCase().endsWith(ext))" 
-         class="mt-3">
-          <video controls :src="page.props.crud.urlStorage+input.formList[props.FormKey]['fields'][props.cle]['options']['urlRecord']" type="video/mp4"
-            class="w-full h-auto rounded-md">
-            Your browser does not support the video tag.
-          </video>
-        </div>
-    </div>
-
-    <!-- Nouveau fichier sélectionné (tempUrls) -->
-    <!-- Display Selected File Name -->
-    <div v-if="input.formList[props.FormKey]['fields'][props.cle]['value']?.name &&
-     !input.formList[props.FormKey]['fields'][props.cle]['value']?.type.startsWith('audio')
-     && !input.formList[props.FormKey]['fields'][props.cle]['value']?.type.startsWith('image') 
-     && !input.formList[props.FormKey]['fields'][props.cle]['value']?.type.startsWith('video')
-     "
-    class="mt-2 text-gray-700 text-sm">
-      <span class="font-semibold">{{ input.formList[props.FormKey]['fields'][props.cle]['value'].name }}</span>
-    </div>
-
-    <div v-if="input.formList[props.FormKey]['fields'][props.cle]['options']['tempUrls'] &&
-     input.formList[props.FormKey]['fields'][props.cle]['value']?.type.startsWith('audio')" 
-    class="flex justify-center mt-2">
-       <audio controls class="w-[250px]" :src="input.formList[props.FormKey]['fields'][props.cle]['options']['tempUrls']" type="audio/mpeg">
-        Your browser does not support the audio element.
-     </audio>
-   </div>
-
-    <div v-if="input.formList[props.FormKey]['fields'][props.cle]['options']['tempUrls'] &&
-     input.formList[props.FormKey]['fields'][props.cle]['value']?.type.startsWith('image')"
-     class="mt-3 flex justify-center">
-        <img :src="input.formList[props.FormKey]['fields'][props.cle]['options']['tempUrls']" alt="Selected Image" class="w-32 h-32 object-cover rounded-lg shadow" />
-   </div>
-
-    <div v-if="input.formList[props.FormKey]['fields'][props.cle]['options']['tempUrls'] &&
-     input.formList[props.FormKey]['fields'][props.cle]['value']?.type.startsWith('video')" 
-   class="mt-3">
-        <video controls :src="input.formList[props.FormKey]['fields'][props.cle]['options']['tempUrls']" type="video/mp4"
-          class="w-full h-auto rounded-md">
+      <div v-if="isVideoFile(field.options.urlRecord)" class="mt-3">
+        <video controls :src="existingUrl" class="w-full h-auto rounded-md">
           Your browser does not support the video tag.
         </video>
       </div>
 
-    
+      <!-- Supprimer le fichier existant -->
+      <div v-if="canDeleteExisting" class="mt-3 flex justify-end">
+        <button
+          type="button"
+          @click="removeExistingFile"
+          class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded text-xs transition-colors"
+        >
+          Delete existing file
+        </button>
+      </div>
+    </div>
+
+    <!-- Nouveau fichier sélectionné -->
+    <div v-if="field.value?.name && !isMediaType(field.value)" class="mt-2 text-gray-700 text-sm">
+      <span class="font-semibold">{{ field.value.name }}</span>
+    </div>
+
+    <div v-if="field.options.tempUrls && field.value?.type?.startsWith('audio')" class="flex justify-center mt-2">
+      <audio controls class="w-[250px]" :src="field.options.tempUrls">
+        Your browser does not support the audio element.
+      </audio>
+    </div>
+
+    <div v-if="field.options.tempUrls && field.value?.type?.startsWith('image')" class="mt-3 flex justify-center">
+      <img :src="field.options.tempUrls" alt="Selected Image" class="w-32 h-32 object-cover rounded-lg shadow" />
+    </div>
+
+    <div v-if="field.options.tempUrls && field.value?.type?.startsWith('video')" class="mt-3">
+      <video controls :src="field.options.tempUrls" class="w-full h-auto rounded-md">
+        Your browser does not support the video tag.
+      </video>
+    </div>
 
     <!-- Progress Bar -->
     <div v-if="uploadProgress > 0" class="relative w-full h-2 bg-gray-300 rounded mt-2">
@@ -120,165 +114,134 @@
     </div>
 
     <div v-if="input.errors[FormKey]" class="text-[red]">
-        <span v-if="input.errors[FormKey][cle]">
-            {{ input.errors[FormKey][cle] }}
-        </span>
+      <span v-if="input.errors[FormKey][cle]">
+        {{ input.errors[FormKey][cle] }}
+      </span>
     </div>
-
   </div>
 </template>
 
 <script setup>
-import { ref, watch, onMounted } from 'vue';
-import { usePage } from '@inertiajs/vue3'
-import { computed } from "vue";
+import { ref, watch, onMounted, computed } from 'vue';
+import { usePage } from '@inertiajs/vue3';
 import { Input } from '../stores/input';
 
 const props = defineProps({
-  FormKey : {
-    type :  String
-  },
-  cle: {
-    type: String,
-    required: true,
-  },
-  progress: {
-    type: Number,
-    default: 0,
-  },
+  FormKey: { type: String },
+  cle: { type: String, required: true },
+  progress: { type: Number, default: 0 },
 });
 
 const page = usePage();
-const input = Input()
+const input = Input();
 const uploadProgress = ref(0);
 const fileInputRef = ref(null);
 const isDragging = ref(false);
 
+// Raccourci vers le champ courant
+const field = computed(() => input.formList[props.FormKey]['fields'][props.cle]);
 
-const smSpan = computed(() =>
-input.formList?.[props.FormKey]?.['fields']?.[props.cle]?.['options']?.['colSpan']?.['sm'] || 1 
+const existingUrl = computed(() => page.props.crud.urlStorage + field.value.options.urlRecord);
+
+// Le message "required" : ni fichier existant, ni nouveau fichier
+const isRequiredError = computed(() =>
+  field.value.options.nullable === 'yes' &&
+  field.value.options.readOnly == 'no' &&
+  !field.value.options.urlRecord &&
+  !field.value.value?.name
 );
 
-const mdSpan = computed(() =>
-input.formList?.[props.FormKey]?.['fields']?.[props.cle]?.['options']?.['colSpan']?.['md'] || 1 
+// Le bouton delete du fichier existant
+const canDeleteExisting = computed(() =>
+  field.value.options.readOnly == 'no' &&
+  field.value.options.noTouchable !== 'yes'
 );
 
-const lgSpan = computed(() =>
-input.formList?.[props.FormKey]?.['fields']?.[props.cle]?.['options']?.['colSpan']?.['lg'] || 1 
-);
+const smSpan = computed(() => field.value?.options?.colSpan?.sm || 1);
+const mdSpan = computed(() => field.value?.options?.colSpan?.md || 1);
+const lgSpan = computed(() => field.value?.options?.colSpan?.lg || 1);
+const xlSpan = computed(() => field.value?.options?.colSpan?.xl || 1);
 
-const xlSpan = computed(() =>
-input.formList?.[props.FormKey]?.['fields']?.[props.cle]?.['options']?.['colSpan']?.['xl'] || 1 
-);
-
-
-const videoExtensions = ['.mp4', '.webm', '.ogg', '.mov', '.avi', '.mkv', '.flv', '.wmv', '.m4v'];
+const videoExtensions = ['.mp4', '.webm', '.mov', '.avi', '.mkv', '.flv', '.wmv', '.m4v'];
 const audioExtensions = ['.mp3', '.wav', '.ogg', '.flac', '.aac', '.m4a', '.wma', '.aiff', '.alac'];
 const imageExtensions = ['.jpg', '.jpeg', '.png', '.gif', '.bmp', '.svg', '.webp', '.tiff', '.ico'];
 
-const UnionExtensions = [...videoExtensions,...audioExtensions,...imageExtensions];
+const hasExt = (name, list) => list.some(ext => name?.toLowerCase().endsWith(ext));
+const isVideoFile = (name) => hasExt(name, videoExtensions);
+const isAudioFile = (name) => hasExt(name, audioExtensions);
+const isImageFile = (name) => hasExt(name, imageExtensions);
+const isKnownMedia = (name) => isVideoFile(name) || isAudioFile(name) || isImageFile(name);
 
-// Watch for progress updates from Creator.vue
+const isMediaType = (file) =>
+  ['audio', 'image', 'video'].some(t => file?.type?.startsWith(t));
+
 watch(() => props.progress, (newProgress) => {
   uploadProgress.value = newProgress;
 });
 
-// Fonction pour traiter un fichier (commune pour click et drag&drop)
 const processFile = (file) => {
-  if (file) {
-    input.formList[props.FormKey]['fields'][props.cle]['value'] = file;
-    input.formList[props.FormKey]['fields'][props.cle]['options']['tempUrls'] = URL.createObjectURL(file);
+  if (!file) return;
+  // Libère l'ancienne URL blob si on remplace un fichier déjà choisi
+  if (field.value.options.tempUrls) {
+    URL.revokeObjectURL(field.value.options.tempUrls);
   }
+  field.value.value = file;
+  field.value.options.tempUrls = URL.createObjectURL(file);
 };
 
-// Gestion de la sélection des fichiers (click) - MODIFIÉE pour garder tempUrls
 const handleFileSelection = (event) => {
   const file = event.target.files[0];
-  if (file) {
-    processFile(file);
-  }
-  // NE PAS vider tempUrls si aucun fichier n'est sélectionné
-  // L'utilisateur doit utiliser les boutons de suppression pour cela
+  if (file) processFile(file);
 };
 
-// Gestion du drag over
 const handleDragOver = (event) => {
   event.preventDefault();
   isDragging.value = true;
 };
 
-// Gestion du drag leave
 const handleDragLeave = (event) => {
   event.preventDefault();
   isDragging.value = false;
 };
 
-// Gestion du drop
 const handleDrop = (event) => {
   event.preventDefault();
   isDragging.value = false;
-  
   const files = event.dataTransfer.files;
-  if (files.length > 0) {
-    const file = files[0]; // Prendre seulement le premier fichier
-    processFile(file);
-  }
+  if (files.length > 0) processFile(files[0]);
 };
 
-// Fonction pour supprimer le nouveau fichier sélectionné
+// Supprime le nouveau fichier sélectionné
 const clearNewFile = () => {
-  // Nettoyer l'URL pour éviter les fuites mémoire
-  if (input.formList[props.FormKey]['fields'][props.cle]['options']['tempUrls']) {
-    URL.revokeObjectURL(input.formList[props.FormKey]['fields'][props.cle]['options']['tempUrls']);
+  if (field.value.options.tempUrls) {
+    URL.revokeObjectURL(field.value.options.tempUrls);
   }
-  
-  // Vider les valeurs du nouveau fichier
-  input.formList[props.FormKey]['fields'][props.cle]['value'] = '';
-  input.formList[props.FormKey]['fields'][props.cle]['options']['tempUrls'] = '';
-  
-  // Réinitialiser l'input file
-  if (fileInputRef.value) {
-    fileInputRef.value.value = '';
-  }
+  field.value.value = '';
+  field.value.options.tempUrls = '';
+  if (fileInputRef.value) fileInputRef.value.value = '';
 };
 
+// Supprime le fichier existant (en edit)
+const removeExistingFile = () => {
+  field.value.options.deleteExisting = true; // à lire côté backend
+  field.value.options.urlRecord = '';
+};
 
-
-// Watch modifié pour ne plus vider automatiquement tempUrls
-watch(() => input.formList[props.FormKey]['fields'][props.cle]['value'], (newValue) => {
-  // Ne vider que l'input file lors du resetDatas(), pas tempUrls
+watch(() => field.value.value, (newValue) => {
   if (newValue == '' && fileInputRef.value) {
     fileInputRef.value.value = '';
   }
 });
 
 onMounted(() => {
-  if (fileInputRef.value) {
-    fileInputRef.value.value = ''; // Ensure input is empty on mount
-  }
+  if (fileInputRef.value) fileInputRef.value.value = '';
 });
 </script>
 
 <style lang="css" scoped>
-.boite {
-  grid-column: span v-bind(smSpan);
-}
+.boite { grid-column: span v-bind(smSpan); }
 
-@media (min-width: 640px) { 
-  .boite {
-  grid-column: span v-bind(mdSpan);
-}
-}
-
-@media (min-width: 768px) { 
-  .boite {
-  grid-column: span v-bind(lgSpan);
-}
-}
-
-@media (min-width: 1024px) { 
- .boite {
-  grid-column: span v-bind(xlSpan);
-}
-}
+@media (min-width: 640px)  { .boite { grid-column: span v-bind(mdSpan); } }
+@media (min-width: 768px)  { .boite { grid-column: span v-bind(lgSpan); } }
+@media (min-width: 1024px) { .boite { grid-column: span v-bind(xlSpan); } }
 </style>

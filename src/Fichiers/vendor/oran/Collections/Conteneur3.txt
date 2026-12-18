@@ -130,22 +130,32 @@ function cleanQuillContent(html) {
 
 function checkNullable() {
   let temoin = 0;
+  const fields = input.formList[input.urlCustomValidation]['fields'];
 
-  Object.keys(input.formList[input.urlCustomValidation]['fields']).forEach((champ) => {
+  Object.keys(fields).forEach((champ) => {
+    const field = fields[champ];
+    const options = field['options'];
 
-   if (input.formList[input.urlCustomValidation]['fields'][champ]['type'] === 'MultipleFile') {
-        if (input.formList[input.urlCustomValidation]['fields'][champ]['options']['existingFiles'].length  === 0 && 
-          input.formList[input.urlCustomValidation]['fields'][champ]['options']['tempUrlTabs'].length === 0 &&
-        input.formList[input.urlCustomValidation]['fields'][champ]['options']['nullable'] === 'yes' ) {
-         temoin++;
-           }
+    if (options['nullable'] !== 'yes' || options['readOnly'] === 'yes') return;
+
+    if (field['type'] === 'MultipleFile') {
+      if (options['existingFiles'].length === 0 && options['tempUrlTabs'].length === 0) {
+        temoin++;
+      }
     }
- 
+
+    if (field['type'] === 'File') {
+      const hasExisting = !!options['urlRecord'];
+      const hasNew = !!field['value']?.name;
+
+      if (!hasExisting && !hasNew) {
+        temoin++;
+      }
+    }
   });
 
-  return temoin;
+  return temoin; // adaptez selon ce que fait la suite de votre fonction
 }
-
 
 function insert(action) {
 
@@ -153,7 +163,7 @@ const temoin = checkNullable();
 
 if (temoin > 0) {
   const notyf = new Notyf({ position: { x: 'right', y: 'top' } });
-  notyf.error(`${temoin} fields(s) multiple required are missing(s).`);
+  notyf.error(`${temoin} upload(s) file(s)  required are missing(s).`);
   return;
 }
 

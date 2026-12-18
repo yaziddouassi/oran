@@ -157,18 +157,34 @@ function cleanQuillContent(html) {
 
 function checkNullable() {
   let temoin = 0;
+  const fields = input.formList[input.urlCustomValidation]['fields'];
+  const currentStepFields = fields['info']?.['wizardCurrent'] ?? [];
 
-  Object.keys(input.formList[input.urlCustomValidation]['fields']).forEach((champ) => {
+  Object.keys(fields).forEach((champ) => {
+    const field = fields[champ];
+    const options = field?.['options'];
 
-   if (input.formList[input.urlCustomValidation]['fields'][champ]['type'] === 'MultipleFile') {
-        if (input.formList[input.urlCustomValidation]['fields'][champ]['options']['existingFiles'].length  === 0 && 
-          input.formList[input.urlCustomValidation]['fields'][champ]['options']['tempUrlTabs'].length === 0 &&
-        input.formList[input.urlCustomValidation]['fields'][champ]['options']['nullable'] === 'yes' && 
-      input.formList[input.urlCustomValidation]['fields']['info']['wizardCurrent'].includes(champ)) {
-         temoin++;
-           }
+    // Ignore "info" et tout champ sans options
+    if (!options) return;
+
+    // Seulement les champs de l'étape courante, nullable, et modifiables
+    if (!currentStepFields.includes(champ)) return;
+    if (options['nullable'] !== 'yes' || options['readOnly'] === 'yes') return;
+
+    if (field['type'] === 'MultipleFile') {
+      if (options['existingFiles'].length === 0 && options['tempUrlTabs'].length === 0) {
+        temoin++;
+      }
     }
- 
+
+    if (field['type'] === 'File') {
+      const hasExisting = !!options['urlRecord'];
+      const hasNew = !!field['value']?.name;
+
+      if (!hasExisting && !hasNew) {
+        temoin++;
+      }
+    }
   });
 
   return temoin;
