@@ -229,7 +229,7 @@ const handleDrop = (event) => {
 const clearNewFile = () => {
   // Nettoyer l'URL pour éviter les fuites mémoire
   if (input.formList[props.FormKey]['fields'][props.cle]['options']['tempUrls']) {
-    URL.revokeObjectURL(input.form[props.FormKey]['fields'][props.cle]['options']['tempUrls']);
+    URL.revokeObjectURL(input.formList[props.FormKey]['fields'][props.cle]['options']['tempUrls']);
   }
   
   // Vider les valeurs du nouveau fichier
