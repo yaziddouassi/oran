@@ -113,6 +113,7 @@ class MakeCrudCommand extends Command
             '__CREATE_CHAIN__'       => $this->formChain($fields, $wizard, 'create', 8),
             '__CREATE_REDIRECT_CHAIN__' => $this->formChain($fields, $wizard, 'create', 8, "/{$panelRoute}/{$modelsRoute}"),
             '__UPDATE_CHAIN__'       => $this->formChain($fields, $wizard, 'update', 8),
+            '__UPDATE_REDIRECT_CHAIN__' => $this->formChain($fields, $wizard, 'update', 8, "/{$panelRoute}/{$modelsRoute}"),
             '__FILTER_FIELD__'       => $fields[0],
             '__CREATE_BODY__'        => $this->actionBody($fields, $wizard, false),
             '__UPDATE_BODY__'        => $this->actionBody($fields, $wizard, true),
@@ -225,16 +226,12 @@ class MakeCrudCommand extends Command
             $out .= "{$p}    'wizardLabel' => [" . implode(', ', $wizardLabels) . "],\n";
             $out .= "{$p}    'wizardStop'  => [],\n";
             $out .= "{$p}])";
-
-            return $out;
-        }
-
-        if ($kind === 'update') {
-            return $out . '->onUpdate()';
+        } elseif ($kind === 'update') {
+            $out .= '->onUpdate()';
         }
 
         if ($redirect !== null) {
-            return $out . "->redirectToUrl('{$redirect}')";
+            $out .= "->redirectToUrl('{$redirect}')";
         }
 
         return $out;
@@ -516,7 +513,7 @@ class __MODEL__EditorForm
             'action'      => 'update',
             'idForm'      => '__MODEL__Editor',
             'permissions' => [],
-        ])__UPDATE_CHAIN__;
+        ])__UPDATE_REDIRECT_CHAIN__;
     }
 
     public function update(Request $request)
