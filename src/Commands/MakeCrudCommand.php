@@ -110,6 +110,7 @@ class MakeCrudCommand extends Command
             // Blocks (they can contain other tokens: render() runs two passes)
             '__URL_DIRECTION__'      => $resource ? $this->stubUrlDirection() : '',
             '__RECORD_FORM_BLOCK__'  => $resource ? '' : $this->stubRecordFormBlock(),
+            '__COLLECTION_CREATE_METHOD__' => $resource ? '' : $this->stubCollectionCreateMethod(),
             '__CREATE_CHAIN__'       => $this->formChain($fields, $wizard, 'create', 8),
             '__CREATE_REDIRECT_CHAIN__' => $this->formChain($fields, $wizard, 'create', 8, "/{$panelRoute}/{$modelsRoute}"),
             '__UPDATE_CHAIN__'       => $this->formChain($fields, $wizard, 'update', 8),
@@ -314,9 +315,9 @@ class MakeCrudCommand extends Command
     {
         return <<<'STUB'
 ->urlDirection([
-            'url'   => '/__PANEL_ROUTE__/__MODELS_ROUTE__',
+            'url'   => '/__PANEL_ROUTE__/__MODELS_ROUTE__/create',
             'label' => 'add __MODEL_LABEL__',
-            'icon'  => 'lucide:plus',
+            'icon'  => 'add',
             'bg'    => 'blue',
             'color' => 'white',
         ])
@@ -388,7 +389,7 @@ class __MODEL__Collection
             'action'       => 'deleteByGroup',
             'permissions'  => [],
             'label'        => 'Delete',
-            'icon'         => 'lucide:trash',
+            'icon'         => 'delete',
             'bg'           => 'white',
             'color'        => 'black',
             'confirmation' => 'Are you sure to delete records?',
@@ -400,7 +401,7 @@ class __MODEL__Collection
             'action'       => 'deleteById',
             'permissions'  => [],
             'label'        => '',
-            'icon'         => 'lucide:trash',
+            'icon'         => 'delete',
             'bg'           => 'red',
             'color'        => 'white',
             'confirmation' => 'Are you sure to delete records?',
@@ -412,7 +413,7 @@ class __MODEL__Collection
             'action'      => 'update',
             'permissions' => [],
             'label'       => 'Edit',
-            'icon'        => 'lucide:pencil',
+            'icon'        => 'edit',
             'bg'          => 'blue',
             'color'       => 'white',
             'message'     => 'Record updated',
@@ -429,17 +430,24 @@ class __MODEL__Collection
         $this->model::whereIn('id', $request->actionIds)->delete();
     }
 
-    public function create(Request $request)
-    {
-__CREATE_BODY__
-    }
-
-    public function update(Request $request)
+    __COLLECTION_CREATE_METHOD__public function update(Request $request)
     {
 __UPDATE_BODY__
     }
 }
 
+STUB;
+    }
+
+    private function stubCollectionCreateMethod(): string
+    {
+        return <<<'STUB'
+public function create(Request $request)
+    {
+__CREATE_BODY__
+    }
+
+    
 STUB;
     }
 
